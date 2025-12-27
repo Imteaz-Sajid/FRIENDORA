@@ -81,6 +81,51 @@ The frontend will run on `http://localhost:3000`
 - MongoDB Integration
 - Responsive Design
 
+## ✅ Completed Modules (MVP)
+Current Build v1.0 — Implemented by SuraiyaShanaz on [12/27/2025]
+### Implemented Functional Requirements by suraiya
+
+1. **FR-1: Profile View**
+   - View own profile with username, bio, and follower/following counts
+   - View other users' profiles
+   - Toggle between own and other users' profile views
+
+2. **FR-2: Edit Profile**
+   - Update username and bio
+   - Real-time validation and feedback
+   - Persistent changes across sessions
+
+3. **FR-3: Create Post**
+   - Create text-based posts
+   - Display posts in chronological order
+   - Associate posts with user profiles
+
+4. **FR-4: Follow/Unfollow System**
+   - Follow other users from their profiles
+   - Unfollow feature with state management
+   - Follow button visibility (hidden on own profile)
+
+5. **FR-5: Network Visualization**
+   - View followers and following lists
+   - Modal-based user list display
+   - Navigate to user profiles from lists
+
+6. **FR-6: Content Engagement (Likes)**
+   - Like/unlike posts
+   - Real-time like count updates
+   - Optimistic UI with error recovery
+
+### Feed & Navigation System
+- **Homepage Feed**: Display posts from followed users
+- **Navigation Bar**: Quick access to Home, Profile, and Create Post
+- **User Experience**: Empty state guidance, click-to-navigate, responsive design
+
+---
+
+**Latest Build: December 27, 2025 at 14:30 UTC — Implemented by Suraiya**
+
+---
+
 ## API Endpoints
 
 ### Authentication Routes
