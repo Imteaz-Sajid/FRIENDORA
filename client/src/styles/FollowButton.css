@@ -1,0 +1,56 @@
+.follow-button {
+  padding: 8px 24px;
+  border-radius: 6px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+/* Follow state (primary) */
+.follow-button.follow {
+  background: #0095f6;
+  color: white;
+}
+
+.follow-button.follow:hover:not(:disabled) {
+  background: #1877f2;
+  box-shadow: 0 2px 8px rgba(0, 95, 255, 0.3);
+}
+
+.follow-button.follow:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Following state (secondary) */
+.follow-button.following {
+  background: #f0f0f0;
+  color: #262626;
+  border: 1px solid #dbdbdb;
+}
+
+.follow-button.following:hover:not(:disabled) {
+  background: #f5f5f5;
+  border-color: #a8a8a8;
+}
+
+.follow-button.following:active:not(:disabled) {
+  background: #e0e0e0;
+  transform: scale(0.98);
+}
+
+/* Loading/Disabled state */
+.follow-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .follow-button {
+    padding: 6px 16px;
+    font-size: 13px;
+  }
+}
