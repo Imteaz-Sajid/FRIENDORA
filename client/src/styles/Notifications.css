@@ -1,0 +1,7 @@
+.notifications-list { list-style: none; padding: 0; margin: 0; }
+.notif-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; }
+.notif-item.unread { background: #fff7f5; }
+.notif-item.read { background: #ffffff; opacity: 0.8; }
+.notif-body { font-size: 14px; }
+.notif-actions button { background: #3b82f6; color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+.notif-actions button:hover { background: #2563eb; }

@@ -1,0 +1,258 @@
+.feed-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  padding-top: 80px; /* Space for fixed navbar */
+}
+
+.feed-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding: 20px;
+}
+
+.feed-header h1 {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+  color: #262626;
+}
+
+.feed-header p {
+  margin: 0;
+  color: #8e8e8e;
+  font-size: 14px;
+}
+
+.feed-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3b82f6;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.feed-loading p {
+  margin-top: 16px;
+  color: #8e8e8e;
+}
+
+.feed-error {
+  background: #fee;
+  border: 1px solid #fcc;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.feed-error p {
+  margin: 0 0 12px 0;
+  color: #c33;
+}
+
+.retry-btn {
+  background: #ef4444;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.retry-btn:hover {
+  background: #dc2626;
+}
+
+.empty-feed {
+  text-align: center;
+  padding: 60px 20px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.empty-feed-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+.empty-feed h2 {
+  margin: 0 0 8px 0;
+  color: #262626;
+  font-size: 24px;
+}
+
+.empty-feed p {
+  margin: 0 0 24px 0;
+  color: #8e8e8e;
+  font-size: 16px;
+}
+
+.go-profile-btn {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.go-profile-btn:hover {
+  background: #2563eb;
+}
+
+.feed-posts {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+/* Modern sort controls */
+.sort-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.sort-pills {
+  display: inline-flex;
+  background: #f3f4f6;
+  padding: 4px;
+  border-radius: 999px;
+  gap: 4px;
+}
+.sort-pill {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+}
+.sort-pill.active {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(118,75,162,0.18);
+}
+.date-filter .date-input {
+  border: 1px solid #e5e7eb;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+}
+.clear-filters {
+  background: transparent;
+  border: 1px solid #e5e7eb;
+  color: #374151;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.clear-filters:hover { background: #f8fafc; }
+
+.feed-post-wrapper {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.post-owner-header {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-bottom: 1px solid #efefef;
+}
+
+.post-owner-header:hover {
+  background-color: #f9f9f9;
+}
+
+.owner-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #e5e7eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.owner-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.owner-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.owner-username {
+  font-weight: 600;
+  color: #262626;
+  font-size: 14px;
+}
+
+.owner-fullname {
+  font-size: 12px;
+  color: #8e8e8e;
+}
+
+/* Adjust PostCard for feed layout */
+.feed-post-wrapper .post-card {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.feed-post-wrapper .post-card:hover {
+  transform: none;
+}
+
+@media (max-width: 768px) {
+  .feed-container {
+    padding: 16px;
+    padding-top: 70px;
+  }
+
+  .feed-header h1 {
+    font-size: 24px;
+  }
+}
