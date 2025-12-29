@@ -1,3 +1,4 @@
+// ...existing code...
 import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
@@ -147,9 +148,10 @@ function ProfilePage() {
               <button
                 type="button"
                 aria-label="Add note"
-                onClick={() => { console.log('note + clicked'); setNoteModalOpen(true); }}
+                onClick={() => setNoteModalOpen(true)}
                 className="note-add-btn"
-              >+
+              >
+                +
               </button>
 
               {/* Inline editor anchored inside profile picture */}
@@ -171,7 +173,7 @@ function ProfilePage() {
                   }}
                   onDelete={async () => {
                     try {
-                      await (await import('../api/notes')).notesAdminAPI.deleteMy();
+                      await notesAdminAPI.deleteMy();
                       setNoteModalOpen(false);
                       setProfileNote(null);
                     } catch (err) {
@@ -288,6 +290,7 @@ function ProfilePage() {
         users={userList}
       />
     )}
+
     {noteModalOpen && (
       <NoteModal
         isOpen={noteModalOpen}

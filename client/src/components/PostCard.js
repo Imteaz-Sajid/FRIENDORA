@@ -1,3 +1,4 @@
+// ...existing code...
 import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
@@ -44,7 +45,7 @@ export default function PostCard({ post, onDelete, onLikeUpdate }) {
 
       // Notify parent if callback provided
       if (onLikeUpdate) {
-        onLikeUpdate(post._id, response.data.likeCount, response.data.isLiked);
+        onLikeUpdate(post._1d ?? post._id, response.data.likeCount, response.data.isLiked);
       }
     } catch (error) {
       console.error('Error toggling like:', error);

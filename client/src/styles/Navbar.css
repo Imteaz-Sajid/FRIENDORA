@@ -1,3 +1,4 @@
+/* ...existing code... */
 .main-navbar {
   position: fixed;
   top: 0;
@@ -17,6 +18,7 @@
   align-items: center;
   justify-content: space-between;
 }
+
 .nav-search {
   position: relative;
   margin-right: 1rem;
@@ -216,3 +218,4 @@
     padding: 6px 10px;
   }
 }
+/* ...existing code... */

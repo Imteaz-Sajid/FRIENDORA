@@ -1,3 +1,4 @@
+// ...existing code...
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
@@ -85,7 +86,7 @@ function Feed() {
           <p>Posts from people you follow</p>
         </div>
 
-        {/* Filter / Sort UI (modernized) */}
+        {/* Filter / Sort UI */}
         <div className="sort-controls">
           <div className="sort-pills" role="tablist" aria-label="Sort posts">
             <button

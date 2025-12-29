@@ -1,7 +1,15 @@
+// ...existing code...
 const express = require('express');
 const router = express.Router();
 
-const { createPost, deletePost, toggleLike, getFeed, getPostsByHashtag } = require('../controllers/postController');
+const { 
+  createPost, 
+  deletePost, 
+  toggleLike, 
+  getFeed, 
+  getPostsByHashtag,
+  addComment
+} = require('../controllers/postController');
 const verifyToken = require('../middleware/auth');
 
 // Get feed (posts from followed users)
@@ -14,7 +22,7 @@ router.post('/posts', verifyToken, createPost);
 router.get('/posts/hashtag/:hashtag', getPostsByHashtag);
 
 // Add comment to post
-router.post('/posts/:id/comments', verifyToken, require('../controllers/postController').addComment);
+router.post('/posts/:id/comments', verifyToken, addComment);
 
 // Delete a post by ID
 router.delete('/posts/:id', verifyToken, deletePost);
@@ -23,4 +31,4 @@ router.delete('/posts/:id', verifyToken, deletePost);
 router.put('/posts/:id/like', verifyToken, toggleLike);
 
 module.exports = router;
-
+// ...existing code...

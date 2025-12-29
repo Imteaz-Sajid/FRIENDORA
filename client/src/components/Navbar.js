@@ -1,3 +1,4 @@
+// ...existing code...
 import React, { useContext, useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
@@ -103,6 +104,7 @@ function Navbar() {
               </ul>
             )}
           </div>
+
           <button
             className={`nav-link ${isActive('/feed')}`}
             onClick={() => navigate('/feed')}
@@ -115,13 +117,11 @@ function Navbar() {
             title="Notifications" aria-label="Notifications">
             <span className="nav-icon bell-icon" aria-hidden="true">
               {unreadCount > 0 ? (
-                // filled bell
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                   <path d="M12 2C10.343 2 9 3.343 9 5V6.062C6.163 6.563 4 8.992 4 12V17L2 19V20H22V19L20 17V12C20 8.992 17.837 6.563 15 6.062V5C15 3.343 13.657 2 12 2Z"/>
                   <path d="M9 22C9 23.1046 9.89543 24 11 24H13C14.1046 24 15 23.1046 15 22H9Z"/>
                 </svg>
               ) : (
-                // outline bell
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" xmlns="http://www.w3.org/2000/svg">
                   <path d="M15 17H9" />
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
