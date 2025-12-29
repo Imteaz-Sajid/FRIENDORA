@@ -19,4 +19,10 @@ export const authAPI = {
   getMe: () => API.get('/auth/me')
 };
 
+export const notificationAPI = {
+  getNotifications: () => API.get('/users/notifications'),
+  getUnreadCount: () => API.get('/users/notifications/count'),
+  markAsRead: (id) => API.put(`/users/notifications/${id}/read`)
+};
+
 export default API;

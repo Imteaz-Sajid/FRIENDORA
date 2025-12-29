@@ -1,3 +1,4 @@
+// ...existing code...
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
@@ -11,16 +12,20 @@ function Feed() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [sortOrder, setSortOrder] = useState('desc'); // 'desc' = newest first
+  const [filterDate, setFilterDate] = useState(''); // optional YYYY-MM-DD
 
   useEffect(() => {
     fetchFeed();
-  }, []);
+  }, [sortOrder, filterDate]);
 
   const fetchFeed = async () => {
     try {
       setLoading(true);
       setError('');
-      const response = await API.get('/feed');
+      // Include sort and optional date filter in request
+      const dateParam = filterDate ? `&date=${encodeURIComponent(filterDate)}` : '';
+      const response = await API.get(`/feed?sort=${encodeURIComponent(sortOrder)}${dateParam}`);
       setPosts(response.data.posts || []);
     } catch (err) {
       // Only show error if it's a real network/server error, not just empty feed
@@ -35,6 +40,19 @@ function Feed() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSortChange = (e) => {
+    setSortOrder(e.target.value);
+  };
+
+  const handleDateChange = (e) => {
+    setFilterDate(e.target.value);
+  };
+
+  const clearFilters = () => {
+    setFilterDate('');
+    setSortOrder('desc');
   };
 
   const handleLikeUpdate = (postId, newLikeCount, isLiked) => {
@@ -62,9 +80,44 @@ function Feed() {
 
   return (
     <div className="feed-container">
-      <div className="feed-header">
-        <h1>Your Feed</h1>
-        <p>Posts from people you follow</p>
+      <div className="feed-header flex items-center justify-between">
+        <div>
+          <h1>Your Feed</h1>
+          <p>Posts from people you follow</p>
+        </div>
+
+        {/* Filter / Sort UI */}
+        <div className="sort-controls">
+          <div className="sort-pills" role="tablist" aria-label="Sort posts">
+            <button
+              className={`sort-pill ${sortOrder === 'desc' ? 'active' : ''}`}
+              onClick={() => setSortOrder('desc')}
+              aria-pressed={sortOrder === 'desc'}
+            >
+              Newest
+            </button>
+            <button
+              className={`sort-pill ${sortOrder === 'asc' ? 'active' : ''}`}
+              onClick={() => setSortOrder('asc')}
+              aria-pressed={sortOrder === 'asc'}
+            >
+              Oldest
+            </button>
+          </div>
+
+          <div className="date-filter">
+            <label className="sr-only">Since</label>
+            <input
+              type="date"
+              value={filterDate}
+              onChange={handleDateChange}
+              className="date-input"
+              aria-label="Filter posts since date"
+            />
+          </div>
+
+          <button onClick={clearFilters} className="clear-filters" aria-label="Clear filters">Clear</button>
+        </div>
       </div>
 
       {error && (

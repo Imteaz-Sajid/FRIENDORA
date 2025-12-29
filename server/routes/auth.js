@@ -31,4 +31,10 @@ router.post(
 // Get Current User (Protected)
 router.get('/me', auth, authController.getCurrentUser);
 
+// Forgot password (send reset link)
+router.post('/forgot', authController.forgotPassword);
+
+// Reset password (submit new password)
+router.post('/reset/:token', authController.resetPassword);
+
 module.exports = router;

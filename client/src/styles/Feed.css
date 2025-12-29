@@ -1,3 +1,4 @@
+/* ...existing code... */
 .feed-container {
   max-width: 600px;
   margin: 0 auto;
@@ -124,6 +125,52 @@
   gap: 30px;
 }
 
+/* Modern sort controls */
+.sort-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.sort-pills {
+  display: inline-flex;
+  background: #f3f4f6;
+  padding: 4px;
+  border-radius: 999px;
+  gap: 4px;
+}
+.sort-pill {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+}
+.sort-pill.active {
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(118,75,162,0.18);
+}
+.date-filter .date-input {
+  border: 1px solid #e5e7eb;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: white;
+  font-size: 14px;
+}
+.clear-filters {
+  background: transparent;
+  border: 1px solid #e5e7eb;
+  color: #374151;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.clear-filters:hover { background: #f8fafc; }
+
 .feed-post-wrapper {
   background: white;
   border-radius: 12px;
@@ -210,3 +257,4 @@
     font-size: 24px;
   }
 }
+/* ...existing code... */

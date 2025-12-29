@@ -1,4 +1,6 @@
+// ...existing code...
 import React, { useState, useContext } from 'react';
+import { Link } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
 import API from '../api';
 import '../styles/PostCard.css';
@@ -43,7 +45,7 @@ export default function PostCard({ post, onDelete, onLikeUpdate }) {
 
       // Notify parent if callback provided
       if (onLikeUpdate) {
-        onLikeUpdate(post._id, response.data.likeCount, response.data.isLiked);
+        onLikeUpdate(post._1d ?? post._id, response.data.likeCount, response.data.isLiked);
       }
     } catch (error) {
       console.error('Error toggling like:', error);
@@ -66,8 +68,8 @@ export default function PostCard({ post, onDelete, onLikeUpdate }) {
       <img src={post.imageUrl} alt={post.caption || 'Post'} className="post-image" />
       
       <div className="post-content">
-        {/* Caption */}
-        {post.caption && <p className="post-caption">{post.caption}</p>}
+        {/* Caption (hashtags become links) */}
+        {post.caption && <p className="post-caption">{renderCaption(post.caption)}</p>}
         
         {/* Like Section */}
         <div className="post-actions">
@@ -104,4 +106,32 @@ export default function PostCard({ post, onDelete, onLikeUpdate }) {
       </div>
     </div>
   );
+}
+
+// Render caption text, turning hashtags into clickable Links
+function renderCaption(text) {
+  if (!text) return null;
+  const regex = /#([A-Za-z0-9_]+)/g;
+  const parts = [];
+  let lastIndex = 0;
+  let match;
+  let key = 0;
+
+  while ((match = regex.exec(text)) !== null) {
+    const index = match.index;
+    if (index > lastIndex) {
+      parts.push(text.slice(lastIndex, index));
+    }
+    const tag = match[1];
+    parts.push(
+      <Link to={`/posts/hashtag/${encodeURIComponent(tag)}`} key={`tag-${key++}`} className="hashtag-link">
+        #{tag}
+      </Link>
+    );
+    lastIndex = index + match[0].length;
+  }
+
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex));
+
+  return parts;
 }

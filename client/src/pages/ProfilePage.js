@@ -1,3 +1,4 @@
+// ...existing code...
 import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
@@ -5,6 +6,8 @@ import API from '../api';
 import EditProfileModal from '../components/EditProfileModal';
 import FollowButton from '../components/FollowButton';
 import UserListModal from '../components/UserListModal';
+import NoteModal from '../components/NoteModal';
+import { notesAPI, notesAdminAPI } from '../api/notes';
 import PostCard from '../components/PostCard';
 import '../styles/ProfilePage.css';
 
@@ -20,6 +23,8 @@ function ProfilePage() {
   const [isFollowing, setIsFollowing] = useState(false);
   const [modalType, setModalType] = useState(null); // 'followers', 'following', or null
   const [userList, setUserList] = useState([]);
+  const [noteModalOpen, setNoteModalOpen] = useState(false);
+  const [profileNote, setProfileNote] = useState(null);
 
   const fetchUserProfile = useCallback(async () => {
     try {
@@ -47,6 +52,22 @@ function ProfilePage() {
   useEffect(() => {
     fetchUserProfile();
   }, [fetchUserProfile]);
+
+  // Fetch the profile user's note (public)
+  useEffect(() => {
+    const fetchNote = async () => {
+      if (!profileUser) return;
+      try {
+        const res = await notesAPI.getByUser(profileUser.id);
+        setProfileNote(res.data.note || null);
+      } catch (err) {
+        console.error('Failed to load profile note', err);
+        setProfileNote(null);
+      }
+    };
+
+    fetchNote();
+  }, [profileUser]);
 
   const isOwnProfile = currentUser && profileUser && currentUser.id === profileUser.id;
 
@@ -114,6 +135,54 @@ function ProfilePage() {
             <div className="profile-picture-placeholder">
               {profileUser.username.charAt(0).toUpperCase()}
             </div>
+          )}
+          {/* Note display near profile picture */}
+          {profileNote && (
+            <div className="profile-note">
+              <div className="note-bubble">{profileNote.text}</div>
+            </div>
+          )}
+          {/* If viewing own profile, show + to add/edit note */}
+          {isOwnProfile && (
+            <>
+              <button
+                type="button"
+                aria-label="Add note"
+                onClick={() => setNoteModalOpen(true)}
+                className="note-add-btn"
+              >
+                +
+              </button>
+
+              {/* Inline editor anchored inside profile picture */}
+              {noteModalOpen && (
+                <NoteModal
+                  isOpen={noteModalOpen}
+                  inline={true}
+                  onClose={() => setNoteModalOpen(false)}
+                  initialText={profileNote?.text || ''}
+                  onSave={async (text) => {
+                    try {
+                      await notesAPI.upsert({ text });
+                      setNoteModalOpen(false);
+                      const res = await notesAPI.getByUser(profileUser.id);
+                      setProfileNote(res.data.note || null);
+                    } catch (err) {
+                      console.error('Failed to save note', err);
+                    }
+                  }}
+                  onDelete={async () => {
+                    try {
+                      await notesAdminAPI.deleteMy();
+                      setNoteModalOpen(false);
+                      setProfileNote(null);
+                    } catch (err) {
+                      console.error('Failed to delete note', err);
+                    }
+                  }}
+                />
+              )}
+            </>
           )}
         </div>
 
@@ -219,6 +288,33 @@ function ProfilePage() {
           setUserList([]);
         }}
         users={userList}
+      />
+    )}
+
+    {noteModalOpen && (
+      <NoteModal
+        isOpen={noteModalOpen}
+        onClose={() => setNoteModalOpen(false)}
+        initialText={profileNote?.text || ''}
+        onSave={async (text) => {
+          try {
+            await notesAPI.upsert({ text });
+            setNoteModalOpen(false);
+            const res = await notesAPI.getByUser(profileUser.id);
+            setProfileNote(res.data.note || null);
+          } catch (err) {
+            console.error('Failed to save note', err);
+          }
+        }}
+        onDelete={async () => {
+          try {
+            await notesAdminAPI.deleteMy();
+            setNoteModalOpen(false);
+            setProfileNote(null);
+          } catch (err) {
+            console.error('Failed to delete note', err);
+          }
+        }}
       />
     )}
     </>

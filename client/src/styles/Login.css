@@ -107,3 +107,19 @@ body {
 .signup-link a:hover {
   text-decoration: underline;
 }
+
+/* Forgot password link (aligns with signup link style) */
+.forgot-password-link {
+  margin-top: 8px;
+}
+
+.forgot-link {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
+}

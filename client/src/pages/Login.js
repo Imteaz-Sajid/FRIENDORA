@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
 import '../styles/Login.css';
 
@@ -55,6 +55,10 @@ const Login = () => {
               required
               placeholder="Enter your password"
             />
+          </div>
+
+          <div className="forgot-password-link" style={{ textAlign: 'right', marginBottom: '12px' }}>
+            <Link to="/forgot-password" className="forgot-link">Forgot password?</Link>
           </div>
 
           <button type="submit" disabled={loading} className="login-btn">

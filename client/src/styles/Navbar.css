@@ -1,3 +1,4 @@
+/* ...existing code... */
 .main-navbar {
   position: fixed;
   top: 0;
@@ -17,6 +18,45 @@
   align-items: center;
   justify-content: space-between;
 }
+
+.nav-search {
+  position: relative;
+  margin-right: 1rem;
+}
+.search-input {
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+}
+.search-dropdown {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  max-height: 300px;
+  overflow: auto;
+  z-index: 50;
+}
+.search-item {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+.search-item:hover { background: #f7f7f7; }
+.search-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 0.6rem;
+}
+.search-username { font-weight: 600; }
+.search-name { font-size: 0.85rem; color: #666; }
 
 .navbar-brand {
   display: flex;
@@ -78,6 +118,26 @@
 .nav-icon {
   font-size: 18px;
 }
+
+.notification-bell { position: relative; }
+.notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  background: #ef4444;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* New bell svg sizing and active state */
+.bell-icon svg { display: block; }
+.nav-link.notification { position: relative; }
+.nav-link.notification .bell-icon { display: inline-flex; align-items: center; justify-content: center; }
+.nav-link.notification.has-unread { color: #ef4444; }
+.nav-link.notification.has-unread .bell-icon svg { filter: drop-shadow(0 2px 6px rgba(239,68,68,0.25)); }
 
 .nav-text {
   font-size: 14px;
@@ -158,3 +218,4 @@
     padding: 6px 10px;
   }
 }
+/* ...existing code... */

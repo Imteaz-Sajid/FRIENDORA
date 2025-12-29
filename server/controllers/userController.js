@@ -1,3 +1,4 @@
+// ...existing code...
 const User = require('../models/User');
 const Post = require('../models/post');
 
@@ -8,7 +9,7 @@ const getUserProfile = async (req, res) => {
 
     // Find user by username or userId
     let user;
-    if (username.match(/^[0-9a-fA-F]{24}$/)) {
+    if (username && username.match(/^[0-9a-fA-F]{24}$/)) {
       // It's an ObjectId
       user = await User.findById(username).select('-password');
     } else {
@@ -146,6 +147,25 @@ const followUser = async (req, res) => {
     targetUser.followers.push(currentUserId);
     await targetUser.save();
 
+    // Create a follow notification for the target user (don't notify self but we already guarded)
+    try {
+      const Notification = require('../models/notification');
+      const { emitToUser } = require('../utils/socket');
+      const notif = await Notification.create({
+        recipient: targetUserId,
+        sender: currentUserId,
+        type: 'follow'
+      });
+      emitToUser(String(targetUserId), 'newNotification', {
+        id: notif._id,
+        sender: currentUserId,
+        type: 'follow',
+        createdAt: notif.createdAt
+      });
+    } catch (e) {
+      console.error('Error creating/emit follow notification:', e && e.message ? e.message : e);
+    }
+
     res.json({
       success: true,
       message: 'Successfully followed user'
@@ -251,11 +271,39 @@ const getUserFollowing = async (req, res) => {
   }
 };
 
+// Search users by username, firstName or lastName (case-insensitive). Query param: ?query=...
+const searchUsers = async (req, res) => {
+  try {
+    const q = (req.query.query || '').trim();
+    if (!q) {
+      return res.status(200).json({ success: true, users: [] });
+    }
+
+    const regex = new RegExp(q, 'i');
+
+    const users = await User.find({
+      $or: [
+        { username: { $regex: regex } },
+        { firstName: { $regex: regex } },
+        { lastName: { $regex: regex } }
+      ]
+    })
+      .select('_id username firstName lastName profilePicture')
+      .limit(10);
+
+    return res.status(200).json({ success: true, users });
+  } catch (error) {
+    console.error('Search users error:', error.message);
+    return res.status(500).json({ error: 'Server error: ' + error.message });
+  }
+};
+
 module.exports = {
   getUserProfile,
   updateProfile,
   followUser,
   unfollowUser,
   getUserFollowers,
-  getUserFollowing
+  getUserFollowing,
+  searchUsers
 };

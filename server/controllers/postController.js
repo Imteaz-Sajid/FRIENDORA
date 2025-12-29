@@ -1,124 +1,258 @@
+// ...existing code...
 const Post = require('../models/post');
 const User = require('../models/User');
+const Notification = require('../models/notification');
+const { emitToUser } = require('../utils/socket');
 
 // Get feed posts (posts from users that current user follows)
 exports.getFeed = async (req, res) => {
-	try {
-		const userId = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
+    try {
+        const userId = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
 
-		if (!userId) {
-			return res.status(401).json({ message: 'Unauthorized' });
-		}
+        if (!userId) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
 
-		// Get current user with following list
-		const user = await User.findById(userId);
-		if (!user) {
-			return res.status(404).json({ message: 'User not found' });
-		}
+        // Get current user with following list
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
 
-		// Get posts from followed users + own posts
-		const followingIds = user.following || [];
-		const feedUserIds = [...followingIds, userId];
+        // Get posts from followed users + own posts
+        const followingIds = user.following || [];
+        const feedUserIds = [...followingIds, userId];
 
-		const posts = await Post.find({ owner: { $in: feedUserIds } })
-			.sort({ createdAt: -1 })
-			.populate('owner', 'username profilePicture firstName lastName')
-			.populate('likes', 'username profilePicture')
-			.limit(50);
+        // Sorting: default to newest first (-1). Accepts 'asc' or 'desc' via query.
+        const sortQuery = (req.query && req.query.sort) || 'desc';
+        const sortValue = sortQuery === 'asc' ? 1 : -1;
 
-		return res.status(200).json({ success: true, posts });
-	} catch (error) {
-		return res.status(500).json({ message: 'Server error', error: error.message });
-	}
+        // Optional date filter: return posts created on/after the given date (ISO or yyyy-mm-dd)
+        const filter = { owner: { $in: feedUserIds } };
+        if (req.query && req.query.date) {
+            const parsed = new Date(req.query.date);
+            if (!isNaN(parsed.getTime())) {
+                filter.createdAt = { $gte: parsed };
+            } else {
+                return res.status(400).json({ success: false, message: 'Invalid date filter' });
+            }
+        }
+
+        const posts = await Post.find(filter)
+            .sort({ createdAt: sortValue })
+            .populate('owner', 'username profilePicture firstName lastName')
+            .populate('likes', 'username profilePicture')
+            .limit(50);
+
+        return res.status(200).json({ success: true, posts });
+    } catch (error) {
+        return res.status(500).json({ message: 'Server error', error: error.message });
+    }
 };
 
 // Create a new post
 // Expects: { caption, imageUrl } in body; req.user populated by verifyToken
 exports.createPost = async (req, res) => {
-	try {
-		const { caption, imageUrl } = req.body;
-		const owner = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
+    try {
+        const { caption, imageUrl } = req.body;
+        const owner = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
 
-		if (!owner) {
-			return res.status(401).json({ message: 'Unauthorized' });
-		}
+        if (!owner) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
 
-		const post = await Post.create({ caption, imageUrl, owner });
-		return res.status(201).json({ success: true, post });
-	} catch (error) {
-		return res.status(500).json({ message: 'Server error', error: error.message });
-	}
+        // Extract hashtags from caption using regex (words starting with #). Normalize to lowercase without '#'
+        const hashtagRegex = /#([A-Za-z0-9_]+)/g;
+        const hashtags = [];
+        if (caption) {
+            let match;
+            while ((match = hashtagRegex.exec(caption)) !== null) {
+                const tag = match[1].toLowerCase();
+                if (!hashtags.includes(tag)) hashtags.push(tag);
+            }
+        }
+
+        const post = await Post.create({ caption, imageUrl, owner, hashtags });
+        return res.status(201).json({ success: true, post });
+    } catch (error) {
+        return res.status(500).json({ message: 'Server error', error: error.message });
+    }
 };
 
 // Delete an existing post by ID
 // Only the owner of the post can delete
 exports.deletePost = async (req, res) => {
-	try {
-		const { id } = req.params;
-		const post = await Post.findById(id);
+    try {
+        const { id } = req.params;
+        const post = await Post.findById(id);
 
-		if (!post) {
-			return res.status(404).json({ message: 'Post not found' });
-		}
+        if (!post) {
+            return res.status(404).json({ message: 'Post not found' });
+        }
 
-		const userId = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
-		if (!userId) {
-			return res.status(401).json({ message: 'Unauthorized' });
-		}
+        const userId = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
+        if (!userId) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
 
-		if (post.owner.toString() !== userId.toString()) {
-			return res.status(403).json({ message: 'Forbidden' });
-		}
+        if (post.owner.toString() !== userId.toString()) {
+            return res.status(403).json({ message: 'Forbidden' });
+        }
 
-		await post.deleteOne();
-		return res.status(200).json({ success: true, message: 'Post deleted' });
-	} catch (error) {
-		return res.status(500).json({ message: 'Server error', error: error.message });
-	}
+        await post.deleteOne();
+        return res.status(200).json({ success: true, message: 'Post deleted' });
+    } catch (error) {
+        return res.status(500).json({ message: 'Server error', error: error.message });
+    }
 };
 
 // Toggle like on a post (Like/Unlike)
 exports.toggleLike = async (req, res) => {
-	try {
-		const { id } = req.params;
-		const userId = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
+    try {
+        const { id } = req.params;
+        const userId = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
 
-		if (!userId) {
-			return res.status(401).json({ message: 'Unauthorized' });
-		}
+        if (!userId) {
+            return res.status(401).json({ message: 'Unauthorized' });
+        }
 
-		const post = await Post.findById(id);
-		if (!post) {
-			return res.status(404).json({ message: 'Post not found' });
-		}
+        const post = await Post.findById(id);
+        if (!post) {
+            return res.status(404).json({ message: 'Post not found' });
+        }
 
-		// Check if user already liked the post
-		const userIdStr = userId.toString();
-		const isLiked = post.likes.some(likeId => likeId.toString() === userIdStr);
+        // Check if user already liked the post
+        const userIdStr = userId.toString();
+        const isLiked = post.likes.some(likeId => likeId.toString() === userIdStr);
 
-		if (isLiked) {
-			// Unlike: Remove user from likes array
-			post.likes = post.likes.filter(likeId => likeId.toString() !== userIdStr);
-		} else {
-			// Like: Add user to likes array (only if not already present)
-			if (!post.likes.includes(userId)) {
-				post.likes.push(userId);
-			}
-		}
+        if (isLiked) {
+            // Unlike: Remove user from likes array
+            post.likes = post.likes.filter(likeId => likeId.toString() !== userIdStr);
+        } else {
+            // Like: Add user to likes array (only if not already present)
+            if (!post.likes.some(likeId => likeId.toString() === userIdStr)) {
+                post.likes.push(userId);
+            }
 
-		await post.save();
+            // Create notification for post owner (don't notify self)
+            try {
+                const recipientId = post.owner;
+                if (recipientId && recipientId.toString() !== userIdStr) {
+                    const notif = await Notification.create({
+                        recipient: recipientId,
+                        sender: userId,
+                        type: 'like',
+                        post: post._id
+                    });
+                    // Emit socket event to recipient
+                    emitToUser(String(recipientId), 'newNotification', {
+                        id: notif._id,
+                        sender: userId,
+                        type: 'like',
+                        post: post._id,
+                        createdAt: notif.createdAt
+                    });
+                }
+            } catch (e) {
+                console.error('Error creating/emit like notification:', e && e.message ? e.message : e);
+            }
+        }
 
-		// Return updated post with populated likes for the frontend
-		const updatedPost = await Post.findById(id).populate('likes', 'username profilePicture');
+        await post.save();
 
-		return res.status(200).json({ 
-			success: true, 
-			post: updatedPost,
-			isLiked: !isLiked,
-			likeCount: updatedPost.likes.length
-		});
-	} catch (error) {
-		return res.status(500).json({ message: 'Server error', error: error.message });
-	}
+        // Return updated post with populated likes for the frontend
+        const updatedPost = await Post.findById(id).populate('likes', 'username profilePicture');
+
+        return res.status(200).json({ 
+            success: true, 
+            post: updatedPost,
+            isLiked: !isLiked,
+            likeCount: updatedPost.likes.length
+        });
+    } catch (error) {
+        return res.status(500).json({ message: 'Server error', error: error.message });
+    }
 };
 
+// Get posts matching a hashtag (case-insensitive). Route: GET /posts/hashtag/:hashtag
+exports.getPostsByHashtag = async (req, res) => {
+    try {
+        const raw = req.params.hashtag || '';
+        const hashtag = raw.toString().toLowerCase();
+
+        if (!hashtag) {
+            return res.status(400).json({ message: 'Hashtag is required' });
+        }
+
+        // Allow sort and optional date filtering via query params
+        const sortQuery = (req.query && req.query.sort) || 'desc';
+        const sortValue = sortQuery === 'asc' ? 1 : -1;
+
+        const filter = { hashtags: hashtag };
+        if (req.query && req.query.date) {
+            const parsed = new Date(req.query.date);
+            if (!isNaN(parsed.getTime())) {
+                filter.createdAt = { $gte: parsed };
+            } else {
+                return res.status(400).json({ success: false, message: 'Invalid date filter' });
+            }
+        }
+
+        const posts = await Post.find(filter)
+            .sort({ createdAt: sortValue })
+            .populate('owner', 'username profilePicture firstName lastName')
+            .populate('likes', 'username profilePicture')
+            .limit(100);
+
+        return res.status(200).json({ success: true, posts });
+    } catch (error) {
+        return res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+// Add a comment to a post
+// POST /posts/:id/comments
+exports.addComment = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { text } = req.body;
+        const userId = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
+
+        if (!userId) return res.status(401).json({ message: 'Unauthorized' });
+        if (!text || !text.trim()) return res.status(400).json({ message: 'Comment text is required' });
+
+        const post = await Post.findById(id);
+        if (!post) return res.status(404).json({ message: 'Post not found' });
+
+        const comment = { sender: userId, text: text.trim() };
+        post.comments.push(comment);
+        await post.save();
+
+        // Create notification for post owner if commenter is not the owner
+        try {
+            const recipientId = post.owner;
+            if (recipientId && recipientId.toString() !== String(userId)) {
+                const notif = await Notification.create({
+                    recipient: recipientId,
+                    sender: userId,
+                    type: 'comment',
+                    post: post._id
+                });
+                emitToUser(String(recipientId), 'newNotification', {
+                    id: notif._id,
+                    sender: userId,
+                    type: 'comment',
+                    post: post._id,
+                    createdAt: notif.createdAt
+                });
+            }
+        } catch (e) {
+            console.error('Error creating/emit comment notification:', e && e.message ? e.message : e);
+        }
+
+        // return updated post or comment
+        return res.status(201).json({ success: true, comment: post.comments[post.comments.length - 1] });
+    } catch (error) {
+        return res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
