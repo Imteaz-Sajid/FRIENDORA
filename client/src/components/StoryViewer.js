@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { viewStory, getStoryViewers } from '../api/stories';
+import { viewStory, getStoryViewers, deleteStory } from '../api/stories';
 import '../styles/StoryViewer.css';
 
-const StoryViewer = ({ stories, currentIndex, onClose, onNext, onPrev, isOwnStory }) => {
+const StoryViewer = ({ stories, currentIndex, onClose, onNext, onPrev, isOwnStory, onDelete }) => {
   const [viewers, setViewers] = useState([]);
   const [showViewers, setShowViewers] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const currentStory = stories[currentIndex];
 
@@ -46,6 +47,20 @@ const StoryViewer = ({ stories, currentIndex, onClose, onNext, onPrev, isOwnStor
     }
   };
 
+  const handleDelete = async () => {
+    try {
+      await deleteStory(currentStory._id);
+      setShowDeleteConfirm(false);
+      if (onDelete) {
+        onDelete(currentStory._id);
+      }
+      onClose();
+    } catch (error) {
+      console.error('Error deleting story:', error);
+      alert('Failed to delete story');
+    }
+  };
+
   if (!currentStory) return null;
 
   const timeAgo = (date) => {
@@ -83,7 +98,14 @@ const StoryViewer = ({ stories, currentIndex, onClose, onNext, onPrev, isOwnStor
             <span className="story-username-header">{currentStory.owner?.username}</span>
             <span className="story-time">{timeAgo(currentStory.createdAt)}</span>
           </div>
-          <button className="story-close-btn" onClick={onClose}>×</button>
+          <div className="story-header-actions">
+            {isOwnStory && (
+              <button className="story-delete-btn" onClick={() => setShowDeleteConfirm(true)} title="Delete story">
+                🗑️
+              </button>
+            )}
+            <button className="story-close-btn" onClick={onClose}>×</button>
+          </div>
         </div>
 
         {/* Story content */}
@@ -121,6 +143,20 @@ const StoryViewer = ({ stories, currentIndex, onClose, onNext, onPrev, isOwnStor
                 ))}
               </ul>
               <button onClick={() => setShowViewers(false)}>Close</button>
+            </div>
+          </div>
+        )}
+
+        {/* Delete confirmation modal */}
+        {showDeleteConfirm && (
+          <div className="story-delete-modal" onClick={() => setShowDeleteConfirm(false)}>
+            <div className="story-delete-content" onClick={(e) => e.stopPropagation()}>
+              <h3>Delete Story?</h3>
+              <p>Are you sure you want to delete this story? This cannot be undone.</p>
+              <div className="story-delete-actions">
+                <button className="story-delete-cancel" onClick={() => setShowDeleteConfirm(false)}>Cancel</button>
+                <button className="story-delete-confirm" onClick={handleDelete}>Delete</button>
+              </div>
             </div>
           </div>
         )}

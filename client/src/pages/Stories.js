@@ -37,12 +37,12 @@ const Stories = () => {
   };
 
   const handleStoryClick = (userStories) => {
-    setViewingStories(userStories.stories);
+    setViewingStories(userStories);
     setCurrentStoryIndex(0);
   };
 
   const handleNext = () => {
-    if (currentStoryIndex < viewingStories.length - 1) {
+    if (viewingStories && currentStoryIndex < viewingStories.stories.length - 1) {
       setCurrentStoryIndex(currentStoryIndex + 1);
     } else {
       setViewingStories(null);
@@ -64,6 +64,11 @@ const Stories = () => {
     fetchStories();
   };
 
+  const handleStoryDeleted = (deletedStoryId) => {
+    // Refresh stories list after deletion
+    fetchStories();
+  };
+
   if (loading) {
     return (
       <div className="stories-container">
@@ -72,7 +77,7 @@ const Stories = () => {
     );
   }
 
-  const isOwnStory = viewingStories && viewingStories[0]?.owner?._id === user?.id;
+  const isOwnStory = viewingStories && viewingStories.user && viewingStories.user._id === user?.id;
 
   return (
     <div className="stories-container">
@@ -109,12 +114,13 @@ const Stories = () => {
 
       {viewingStories && (
         <StoryViewer
-          stories={viewingStories}
+          stories={viewingStories.stories}
           currentIndex={currentStoryIndex}
           onClose={handleCloseViewer}
           onNext={handleNext}
           onPrev={handlePrev}
           isOwnStory={isOwnStory}
+          onDelete={handleStoryDeleted}
         />
       )}
 

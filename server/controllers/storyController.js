@@ -41,6 +41,7 @@ exports.createStory = async (req, res) => {
 exports.getStories = async (req, res) => {
   try {
     const userId = req.user.userId || req.user.id;
+    const mongoose = require('mongoose');
 
     // Get current user with following list
     const currentUser = await User.findById(userId);
@@ -53,7 +54,13 @@ exports.getStories = async (req, res) => {
 
     // Get stories from followed users and own stories
     // Always include current user ID, then add their following list
-    const followingIds = [userId, ...(currentUser.following || [])];
+    const followingIds = [
+      new mongoose.Types.ObjectId(userId),
+      ...(currentUser.following || []).map(id => new mongoose.Types.ObjectId(id))
+    ];
+
+    console.log('Fetching stories for user:', userId);
+    console.log('Following IDs:', followingIds);
 
     // Aggregate stories by user (group multiple stories per user)
     const stories = await Story.aggregate([
@@ -99,6 +106,9 @@ exports.getStories = async (req, res) => {
       lastStoryAt: userStory.lastStoryAt,
       hasViewed: userStory.stories.every(s => s.viewers.includes(userId))
     }));
+
+    console.log('Found stories:', formattedStories.length);
+    console.log('Stories data:', JSON.stringify(formattedStories, null, 2));
 
     res.status(200).json({
       success: true,
@@ -154,8 +164,9 @@ exports.viewStory = async (req, res) => {
       });
     }
 
-    // Add viewer if not already viewed
-    if (!story.viewers.includes(userId)) {
+    // Add viewer if not already viewed (convert to strings for proper comparison)
+    const hasViewed = story.viewers.some(viewerId => viewerId.toString() === userId.toString());
+    if (!hasViewed) {
       story.viewers.push(userId);
       await story.save();
     }
