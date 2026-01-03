@@ -1,18 +1,21 @@
 // ...existing code...
 import React, { useState, useEffect, useContext, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
 import API from '../api';
 import EditProfileModal from '../components/EditProfileModal';
 import FollowButton from '../components/FollowButton';
 import UserListModal from '../components/UserListModal';
 import NoteModal from '../components/NoteModal';
+import CreateStoryModal from '../components/CreateStoryModal';
 import { notesAPI, notesAdminAPI } from '../api/notes';
 import PostCard from '../components/PostCard';
 import '../styles/ProfilePage.css';
+import '../styles/ProfilePlusMenu.css';
 
 function ProfilePage() {
   const { username } = useParams();
+  const navigate = useNavigate();
   const { user: currentUser } = useContext(AuthContext);
   const [profileUser, setProfileUser] = useState(null);
   const [posts, setPosts] = useState([]);
@@ -24,6 +27,8 @@ function ProfilePage() {
   const [modalType, setModalType] = useState(null); // 'followers', 'following', or null
   const [userList, setUserList] = useState([]);
   const [noteModalOpen, setNoteModalOpen] = useState(false);
+  const [storyModalOpen, setStoryModalOpen] = useState(false);
+  const [showPlusMenu, setShowPlusMenu] = useState(false);
   const [profileNote, setProfileNote] = useState(null);
 
   const fetchUserProfile = useCallback(async () => {
@@ -70,6 +75,28 @@ function ProfilePage() {
   }, [profileUser]);
 
   const isOwnProfile = currentUser && profileUser && currentUser.id === profileUser.id;
+
+  // Delete post
+  const handleDeletePost = async (postId) => {
+    if (!window.confirm('Are you sure you want to delete this post?')) return;
+
+    // Optimistic UI Update
+    const previousPosts = [...posts];
+    setPosts(posts.filter(post => post._id !== postId));
+    
+    // Update counts
+    setCounts(prev => ({ ...prev, posts: prev.posts - 1 }));
+    
+    try {
+      await API.delete(`/posts/${postId}`);
+    } catch (err) {
+      // Revert on error
+      console.error('Error deleting post:', err);
+      setPosts(previousPosts);
+      setCounts(prev => ({ ...prev, posts: prev.posts + 1 }));
+      alert(err.response?.data?.message || 'Failed to delete post');
+    }
+  };
 
   // Handle opening followers/following list
   const handleOpenList = async (type) => {
@@ -142,17 +169,42 @@ function ProfilePage() {
               <div className="note-bubble">{profileNote.text}</div>
             </div>
           )}
-          {/* If viewing own profile, show + to add/edit note */}
+          {/* If viewing own profile, show + to add note or story */}
           {isOwnProfile && (
             <>
-              <button
-                type="button"
-                aria-label="Add note"
-                onClick={() => setNoteModalOpen(true)}
-                className="note-add-btn"
-              >
-                +
-              </button>
+              <div className="profile-plus-menu-container">
+                <button
+                  type="button"
+                  aria-label="Add content"
+                  onClick={() => setShowPlusMenu(!showPlusMenu)}
+                  className="note-add-btn"
+                >
+                  +
+                </button>
+                
+                {showPlusMenu && (
+                  <div className="profile-plus-menu">
+                    <button
+                      className="plus-menu-item"
+                      onClick={() => {
+                        setNoteModalOpen(true);
+                        setShowPlusMenu(false);
+                      }}
+                    >
+                      📝 Add Note
+                    </button>
+                    <button
+                      className="plus-menu-item"
+                      onClick={() => {
+                        setStoryModalOpen(true);
+                        setShowPlusMenu(false);
+                      }}
+                    >
+                      📸 Add Story
+                    </button>
+                  </div>
+                )}
+              </div>
 
               {/* Inline editor anchored inside profile picture */}
               {noteModalOpen && (
@@ -262,6 +314,7 @@ function ProfilePage() {
               <PostCard 
                 key={post._id} 
                 post={post}
+                onDelete={handleDeletePost}
               />
             ))}
           </div>
@@ -314,6 +367,19 @@ function ProfilePage() {
           } catch (err) {
             console.error('Failed to delete note', err);
           }
+        }}
+      />
+    )}
+
+    {/* Story Modal */}
+    {storyModalOpen && (
+      <CreateStoryModal
+        onClose={() => setStoryModalOpen(false)}
+        onStoryCreated={(story) => {
+          setStoryModalOpen(false);
+          // Navigate to Stories page to see the new story
+          alert('Story created successfully! 🎉 Redirecting to Stories...');
+          setTimeout(() => navigate('/stories'), 1000);
         }}
       />
     )}

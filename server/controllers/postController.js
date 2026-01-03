@@ -1,4 +1,3 @@
-// ...existing code...
 const Post = require('../models/post');
 const User = require('../models/User');
 const Notification = require('../models/notification');
@@ -81,28 +80,61 @@ exports.createPost = async (req, res) => {
 
 // Delete an existing post by ID
 // Only the owner of the post can delete
+// Delete a post by ID
 exports.deletePost = async (req, res) => {
     try {
         const { id } = req.params;
-        const post = await Post.findById(id);
-
-        if (!post) {
-            return res.status(404).json({ message: 'Post not found' });
+        
+        // Validate MongoDB ObjectId format
+        if (!id || !id.match(/^[0-9a-fA-F]{24}$/)) {
+            return res.status(400).json({ 
+                success: false, 
+                message: 'Invalid post ID format' 
+            });
         }
 
+        // Extract user ID from token
         const userId = (req.user && (req.user.userId || req.user.id || req.user._id)) || null;
         if (!userId) {
-            return res.status(401).json({ message: 'Unauthorized' });
+            return res.status(401).json({ 
+                success: false, 
+                message: 'Unauthorized - Please login' 
+            });
         }
 
+        // Find the post by ID
+        const post = await Post.findById(id);
+        
+        if (!post) {
+            return res.status(404).json({ 
+                success: false, 
+                message: 'Post not found' 
+            });
+        }
+
+        // Verify ownership - only post owner can delete
         if (post.owner.toString() !== userId.toString()) {
-            return res.status(403).json({ message: 'Forbidden' });
+            return res.status(403).json({ 
+                success: false, 
+                message: 'Forbidden - You can only delete your own posts' 
+            });
         }
 
-        await post.deleteOne();
-        return res.status(200).json({ success: true, message: 'Post deleted' });
+        // Use findByIdAndDelete for atomic operation
+        await Post.findByIdAndDelete(id);
+        
+        return res.status(200).json({ 
+            success: true, 
+            message: 'Post deleted successfully',
+            deletedPostId: id
+        });
     } catch (error) {
-        return res.status(500).json({ message: 'Server error', error: error.message });
+        console.error('Error deleting post:', error);
+        return res.status(500).json({ 
+            success: false, 
+            message: 'Server error while deleting post', 
+            error: error.message 
+        });
     }
 };
 
@@ -253,6 +285,27 @@ exports.addComment = async (req, res) => {
         // return updated post or comment
         return res.status(201).json({ success: true, comment: post.comments[post.comments.length - 1] });
     } catch (error) {
+        return res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+// Get likes for a post
+// GET /posts/:id/likes
+exports.getLikes = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        // Find post and populate likes with user details
+        const post = await Post.findById(id)
+            .populate('likes', 'username profilePicture firstName lastName');
+
+        if (!post) {
+            return res.status(404).json({ message: 'Post not found' });
+        }
+
+        return res.status(200).json(post.likes);
+    } catch (error) {
+        console.error('Error fetching likes:', error);
         return res.status(500).json({ message: 'Server error', error: error.message });
     }
 };

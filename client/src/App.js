@@ -12,6 +12,7 @@ import Posts from './pages/Posts';
 import ProfilePage from './pages/ProfilePage';
 import HashtagPage from './pages/HashtagPage';
 import NotificationsPage from './pages/Notifications';
+import Stories from './pages/Stories';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
 import './App.css';
@@ -60,6 +61,14 @@ function AppContent() {
           element={
             <ProtectedRoute>
               <NotificationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/stories"
+          element={
+            <ProtectedRoute>
+              <Stories />
             </ProtectedRoute>
           }
         />

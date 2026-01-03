@@ -3,6 +3,7 @@ import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
 import API from '../api';
+import LikesModal from './LikesModal';
 import '../styles/PostCard.css';
 
 export default function PostCard({ post, onDelete, onLikeUpdate }) {
@@ -19,6 +20,7 @@ export default function PostCard({ post, onDelete, onLikeUpdate }) {
   
   const [likeCount, setLikeCount] = useState(post.likes?.length || 0);
   const [isLiking, setIsLiking] = useState(false);
+  const [showLikesModal, setShowLikesModal] = useState(false);
 
   const handleLike = async () => {
     if (!currentUser) {
@@ -82,7 +84,16 @@ export default function PostCard({ post, onDelete, onLikeUpdate }) {
             <span className="heart-icon">
               {isLiked ? '❤️' : '🤍'}
             </span>
-            <span className="like-count">{likeCount}</span>
+            <span 
+              className="like-count"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (likeCount > 0) setShowLikesModal(true);
+              }}
+              style={{ cursor: likeCount > 0 ? 'pointer' : 'default' }}
+            >
+              {likeCount}
+            </span>
           </button>
         </div>
 
@@ -104,6 +115,14 @@ export default function PostCard({ post, onDelete, onLikeUpdate }) {
           )}
         </div>
       </div>
+
+      {/* Likes Modal */}
+      {showLikesModal && (
+        <LikesModal
+          postId={post._id}
+          onClose={() => setShowLikesModal(false)}
+        />
+      )}
     </div>
   );
 }
