@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import API from '../api';
 import PostCard from '../components/PostCard';
+import MentionInput from '../components/MentionInput';
 import '../styles/Posts.css';
 
 function Posts() {
   const [posts, setPosts] = useState([]);
   const [caption, setCaption] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [taggedUsers, setTaggedUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -33,11 +35,16 @@ function Posts() {
     setSuccess('');
 
     try {
-      const response = await API.post('/posts', { caption, imageUrl });
+      const response = await API.post('/posts', { 
+        caption, 
+        imageUrl,
+        taggedUsers 
+      });
       setSuccess('Post created successfully! 🎉');
       setPosts([response.data.post, ...posts]);
       setCaption('');
       setImageUrl('');
+      setTaggedUsers([]);
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create post');
@@ -77,13 +84,16 @@ function Posts() {
         <form onSubmit={handleCreatePost}>
           <div className="form-group">
             <label>Caption</label>
-            <textarea
+            <MentionInput
               value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              placeholder="What's on your mind?"
-              rows="3"
-              required
+              onChange={setCaption}
+              onTaggedUsersChange={setTaggedUsers}
+              placeholder="What's on your mind? Type @ to tag someone..."
+              rows={3}
             />
+            <p className="caption-hint">
+              💡 Type <strong>@</strong> to tag people you follow, <strong>#</strong> to add hashtags
+            </p>
           </div>
 
           <div className="form-group">
@@ -134,7 +144,8 @@ function Posts() {
         <h3>💡 Tips:</h3>
         <ul>
           <li>Use <a href="https://picsum.photos/400" target="_blank" rel="noreferrer">Picsum Photos</a> for random images</li>
-          <li>Check MongoDB Compass to see posts in database</li>
+          <li>Type <strong>@username</strong> in your caption to tag people you follow</li>
+          <li>Tagged people will see your post in their "Tagged" tab</li>
           <li>Only you can delete your own posts (FR-3 owner check)</li>
         </ul>
       </div>

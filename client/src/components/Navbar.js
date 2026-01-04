@@ -147,6 +147,15 @@ function Navbar() {
             <span className="nav-icon">➕</span>
             <span className="nav-text">Create</span>
           </button>
+
+          <button
+            className={`nav-link ${isActive('/settings/blocked')}`}
+            onClick={() => navigate('/settings/blocked')}
+            title="Blocked Users"
+          >
+            <span className="nav-icon">🚫</span>
+            <span className="nav-text">Blocked</span>
+          </button>
         </div>
 
         {/* User Section */}

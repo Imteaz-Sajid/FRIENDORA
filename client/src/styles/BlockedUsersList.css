@@ -1,0 +1,327 @@
+/* Blocked Users List Container */
+.blocked-users-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Header Section */
+.blocked-users-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e0e0e0;
+  margin-bottom: 20px;
+}
+
+.blocked-users-header h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #262626;
+  margin: 0;
+}
+
+.blocked-count {
+  font-size: 14px;
+  color: #8e8e8e;
+  background-color: #f0f0f0;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+/* Loading State */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #8e8e8e;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #f0f0f0;
+  border-top-color: #0095f6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error State */
+.error-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.error-message {
+  color: #ed4956;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.retry-button {
+  padding: 10px 24px;
+  background-color: #0095f6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.retry-button:hover {
+  background-color: #0081d5;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #8e8e8e;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  font-size: 20px;
+  color: #262626;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.empty-description {
+  color: #8e8e8e;
+  max-width: 400px;
+  margin: 16px auto 0;
+  line-height: 1.5;
+}
+
+/* Blocked Users List */
+.blocked-users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Individual Blocked User Item */
+.blocked-user-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background-color: #fafafa;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.blocked-user-item:hover {
+  background-color: #f0f0f0;
+}
+
+/* User Info Section */
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.user-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e0e0e0;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.username {
+  font-size: 16px;
+  font-weight: 600;
+  color: #262626;
+  margin: 0;
+}
+
+.full-name {
+  font-size: 14px;
+  color: #8e8e8e;
+  margin: 0;
+}
+
+/* Unblock Button */
+.unblock-button {
+  padding: 8px 24px;
+  background-color: transparent;
+  color: #0095f6;
+  border: 1px solid #0095f6;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 120px;
+  justify-content: center;
+}
+
+.unblock-button:hover:not(:disabled) {
+  background-color: #0095f6;
+  color: white;
+}
+
+.unblock-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.unblock-button.loading {
+  color: #8e8e8e;
+  border-color: #8e8e8e;
+}
+
+/* Button Spinner */
+.button-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #e0e0e0;
+  border-top-color: #8e8e8e;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* Info Section */
+.blocked-users-info {
+  margin-top: 24px;
+  padding: 16px;
+  background-color: #f0f8ff;
+  border-left: 4px solid #0095f6;
+  border-radius: 4px;
+}
+
+.blocked-users-info p {
+  margin: 0;
+  font-size: 14px;
+  color: #262626;
+  line-height: 1.5;
+}
+
+.blocked-users-info strong {
+  color: #0095f6;
+}
+
+/* Toast Notifications */
+.toast-notification {
+  position: fixed;
+  bottom: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #262626;
+  color: white;
+  padding: 16px 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 10000;
+  transition: bottom 0.3s ease;
+  max-width: 90%;
+  text-align: center;
+}
+
+.toast-notification.show {
+  bottom: 30px;
+}
+
+.toast-success {
+  background-color: #00a400;
+}
+
+.toast-error {
+  background-color: #ed4956;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .blocked-users-container {
+    padding: 16px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .blocked-users-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .blocked-users-header h2 {
+    font-size: 20px;
+  }
+
+  .blocked-user-item {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .unblock-button {
+    width: 100%;
+  }
+
+  .user-info {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .user-avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  .username {
+    font-size: 14px;
+  }
+
+  .full-name {
+    font-size: 12px;
+  }
+
+  .blocked-users-info {
+    padding: 12px;
+  }
+
+  .blocked-users-info p {
+    font-size: 12px;
+  }
+}
