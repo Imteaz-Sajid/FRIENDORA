@@ -5,42 +5,54 @@ import { AuthContext } from '../AuthContext';
 import API from '../api';
 import CommentSection from './CommentSection';
 import EditPostModal from './EditPostModal';
+import LikesModal from './LikesModal';
 import '../styles/PostCard.css';
 
 export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) {
   const { user: currentUser } = useContext(AuthContext);
   const [post, setPost] = useState(initialPost);
   const [showEditModal, setShowEditModal] = useState(false);
-  
+  const [showLikesModal, setShowLikesModal] = useState(false);
+
   // Initialize like state based on whether current user is in likes array
   const [isLiked, setIsLiked] = useState(() => {
-    if (!currentUser || !post.likes) return false;
-    return post.likes.some(like => {
+    if (!currentUser || !initialPost.likes) return false;
+    return initialPost.likes.some(like => {
       const likeId = typeof like === 'object' ? like._id : like;
       return likeId === currentUser.id;
     });
   });
-  
-  const [likeCount, setLikeCount] = useState(post.likes?.length || 0);
+
+  const [likeCount, setLikeCount] = useState(initialPost.likes?.length || 0);
   const [isLiking, setIsLiking] = useState(false);
-  const [commentCount, setCommentCount] = useState(post.comments?.length || 0);
+
+  const [commentCount, setCommentCount] = useState(initialPost.comments?.length || 0);
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isReposted, setIsReposted] = useState(false);
   const [isReposting, setIsReposting] = useState(false);
-  const [repostCount, setRepostCount] = useState(post.repostCount || 0);
+  const [repostCount, setRepostCount] = useState(initialPost.repostCount || 0);
 
   // Get the actual post ID (if this is a repost, use the original post ID)
   const actualPostId = post.isRepost ? post.originalPost?._id : post._id;
   const displayPost = post.isRepost ? post.originalPost : post;
 
-  // Check if post is saved on component mount
+  // Check if post is saved/reposted on component mount
   React.useEffect(() => {
     if (currentUser && actualPostId) {
       checkIfSaved();
       checkIfReposted();
     }
-  }, [actualPostId, currentUser]);
+    // sync likes if initialPost changes
+    setLikeCount(initialPost.likes?.length || 0);
+    setIsLiked(() => {
+      if (!currentUser || !initialPost.likes) return false;
+      return initialPost.likes.some(like => {
+        const likeId = typeof like === 'object' ? like._id : like;
+        return likeId === currentUser.id;
+      });
+    });
+  }, [actualPostId, currentUser, initialPost]);
 
   const checkIfSaved = async () => {
     if (!currentUser) return;
@@ -68,9 +80,8 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
       return;
     }
 
-    if (isSaving) return; // Prevent double-clicks
+    if (isSaving) return;
 
-    // Optimistic UI update
     const previousIsSaved = isSaved;
     setIsSaved(!isSaved);
     setIsSaving(true);
@@ -80,7 +91,6 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
       setIsSaved(response.data.isSaved);
     } catch (error) {
       console.error('Error toggling save:', error);
-      // Revert optimistic update on error
       setIsSaved(previousIsSaved);
       alert(error.response?.data?.message || 'Failed to save post');
     } finally {
@@ -94,29 +104,25 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
       return;
     }
 
-    if (isReposting) return; // Prevent double-clicks
+    if (isReposting) return;
 
-    // Optimistic UI update
     const previousIsReposted = isReposted;
     const previousRepostCount = repostCount;
-    
+
     setIsReposted(!isReposted);
     setRepostCount(prev => isReposted ? prev - 1 : prev + 1);
     setIsReposting(true);
 
     try {
       if (isReposted) {
-        // Delete repost
         await API.delete(`/posts/${actualPostId}/repost`);
         setIsReposted(false);
       } else {
-        // Create repost
         await API.post(`/posts/${actualPostId}/repost`);
         setIsReposted(true);
       }
     } catch (error) {
       console.error('Error toggling repost:', error);
-      // Revert optimistic update on error
       setIsReposted(previousIsReposted);
       setRepostCount(previousRepostCount);
       alert(error.response?.data?.message || 'Failed to repost');
@@ -131,41 +137,35 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
       return;
     }
 
-    if (isLiking) return; // Prevent double-clicks
+    if (isLiking) return;
 
-    // Optimistic UI update
     const previousIsLiked = isLiked;
     const previousLikeCount = likeCount;
-    
+
     setIsLiked(!isLiked);
     setLikeCount(prevCount => isLiked ? prevCount - 1 : prevCount + 1);
     setIsLiking(true);
 
     try {
       const response = await API.put(`/posts/${actualPostId}/like`);
-      
-      // Update with server response
+
       setLikeCount(response.data.likeCount);
       setIsLiked(response.data.isLiked);
 
-      // Notify parent if callback provided
       if (onLikeUpdate) {
-        onLikeUpdate(post._1d ?? post._id, response.data.likeCount, response.data.isLiked);
+        onLikeUpdate(post._id, response.data.likeCount, response.data.isLiked);
       }
     } catch (error) {
       console.error('Error toggling like:', error);
-      
-      // Revert optimistic update on error
       setIsLiked(previousIsLiked);
       setLikeCount(previousLikeCount);
-      
       alert(error.response?.data?.message || 'Failed to update like');
     } finally {
       setIsLiking(false);
     }
   };
 
-  const isOwnPost = currentUser && post.owner && 
+  const isOwnPost = currentUser && post.owner &&
     (currentUser.id === post.owner._id || currentUser.id === post.owner);
 
   // Handle post update from edit modal
@@ -193,14 +193,14 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
       )}
 
       <img src={displayPost?.imageUrl || post.imageUrl} alt={displayPost?.caption || post.caption || 'Post'} className="post-image" />
-      
+
       <div className="post-content">
         {/* Original poster info for reposts */}
         {post.isRepost && displayPost?.owner && (
           <div className="original-poster">
             <Link to={`/profile/${displayPost.owner.username}`} className="original-poster-link">
-              <img 
-                src={displayPost.owner.profilePicture || `https://ui-avatars.com/api/?name=${displayPost.owner.username}`} 
+              <img
+                src={displayPost.owner.profilePicture || `https://ui-avatars.com/api/?name=${displayPost.owner.username}`}
                 alt={displayPost.owner.username}
                 className="original-poster-avatar"
               />
@@ -211,7 +211,7 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
 
         {/* Caption (hashtags become links) */}
         {(displayPost?.caption || post.caption) && <p className="post-caption">{renderCaption(displayPost?.caption || post.caption)}</p>}
-        
+
         {/* Tagged Users */}
         {post.taggedUsers && post.taggedUsers.length > 0 && (
           <div className="tagged-users-section">
@@ -219,8 +219,8 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
             <span className="tagged-label">Tagged: </span>
             {post.taggedUsers.map((user, index) => (
               <span key={user._id || user}>
-                <Link 
-                  to={`/profile/${user.username || user}`} 
+                <Link
+                  to={`/profile/${user.username || user}`}
                   className="tagged-user-link"
                 >
                   @{user.username || user}
@@ -230,11 +230,11 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
             ))}
           </div>
         )}
-        
+
         {/* Like Section */}
         <div className="post-actions">
           <div className="post-actions-left">
-            <button 
+            <button
               className={`like-button ${isLiked ? 'liked' : ''}`}
               onClick={handleLike}
               disabled={isLiking}
@@ -246,7 +246,7 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
               <span className="like-count">{likeCount}</span>
             </button>
 
-            <button 
+            <button
               className="comment-button"
               aria-label="View comments"
             >
@@ -254,7 +254,7 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
               <span className="comment-count">{commentCount}</span>
             </button>
 
-            <button 
+            <button
               className={`repost-button ${isReposted ? 'reposted' : ''}`}
               onClick={handleRepost}
               disabled={isReposting || isOwnPost}
@@ -266,16 +266,29 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
             </button>
           </div>
 
-          <button 
-            className={`save-button ${isSaved ? 'saved' : ''}`}
-            onClick={handleSave}
-            disabled={isSaving}
-            aria-label={isSaved ? 'Unsave post' : 'Save post'}
-          >
-            <span className="bookmark-icon">
-              {isSaved ? '🔖' : '📑'}
-            </span>
-          </button>
+          <div className="post-actions-right">
+            <button
+              className={`save-button ${isSaved ? 'saved' : ''}`}
+              onClick={handleSave}
+              disabled={isSaving}
+              aria-label={isSaved ? 'Unsave post' : 'Save post'}
+            >
+              <span className="bookmark-icon">
+                {isSaved ? '🔖' : '📑'}
+              </span>
+            </button>
+
+            <button
+              className="likes-open-button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (likeCount > 0) setShowLikesModal(true);
+              }}
+              aria-label="View likes"
+            >
+              {likeCount}
+            </button>
+          </div>
         </div>
 
         {/* Post Meta */}
@@ -283,7 +296,7 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
           <span className="post-date">
             {new Date(post.createdAt).toLocaleDateString()}
           </span>
-          
+
           {/* Edit and Delete buttons for own posts */}
           {isOwnPost && (
             <div className="post-owner-actions">
@@ -311,12 +324,19 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
         <CommentSection postId={actualPostId} onCommentCountChange={setCommentCount} />
       </div>
 
-      {/* Edit Post Modal */}
+      {/* Modals */}
       {showEditModal && (
         <EditPostModal
           post={post}
           onClose={() => setShowEditModal(false)}
           onUpdate={handlePostUpdate}
+        />
+      )}
+
+      {showLikesModal && (
+        <LikesModal
+          postId={post._id}
+          onClose={() => setShowLikesModal(false)}
         />
       )}
     </div>
@@ -350,3 +370,4 @@ function renderCaption(text) {
 
   return parts;
 }
+// ...existing code...

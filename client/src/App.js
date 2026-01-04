@@ -13,6 +13,7 @@ import ProfilePage from './pages/ProfilePage';
 import HashtagPage from './pages/HashtagPage';
 import NotificationsPage from './pages/Notifications';
 import BlockedUsersPage from './pages/BlockedUsersPage';
+import Stories from './pages/Stories';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
 import './App.css';
@@ -65,6 +66,14 @@ function AppContent() {
           }
         />
         <Route
+          path="/stories"
+          element={
+            <ProtectedRoute>
+              <Stories />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/profile/:username"
           element={
             <ProtectedRoute>
@@ -100,3 +109,4 @@ function App() {
 }
 
 export default App;
+// ...existing code...

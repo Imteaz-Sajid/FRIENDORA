@@ -9,20 +9,24 @@ const {
   toggleLike, 
   getFeed, 
   getPostsByHashtag,
-  getUserTaggedPosts
+  getUserTaggedPosts,
+  getLikes
 } = require('../controllers/postController');
+
 const {
   addComment,
   getComments,
   deleteComment,
   updateComment
 } = require('../controllers/commentController');
+
 const {
   repostPost,
   checkReposted,
   deleteRepost,
   getReposts
 } = require('../controllers/repost');
+
 const verifyToken = require('../middleware/auth');
 
 // Get feed (posts from followed users)
@@ -46,6 +50,9 @@ router.delete('/posts/:postId/comments/:commentId', verifyToken, deleteComment);
 // Update a post (caption, tags)
 router.put('/posts/:id', verifyToken, updatePost);
 
+// Get likes for a post
+router.get('/posts/:id/likes', getLikes);
+
 // Delete a post by ID
 router.delete('/posts/:id', verifyToken, deletePost);
 
@@ -60,6 +67,11 @@ router.get('/posts/:id/repost/check', verifyToken, checkReposted);
 
 // Delete a repost (unrepost)
 router.delete('/posts/:id/repost', verifyToken, deleteRepost);
+
+// Get reposts for a post (if implemented)
+if (typeof getReposts === 'function') {
+  router.get('/posts/:id/reposts', getReposts);
+}
 
 module.exports = router;
 // ...existing code...

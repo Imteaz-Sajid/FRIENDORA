@@ -113,6 +113,14 @@ function Navbar() {
             <span className="nav-text">Home</span>
           </button>
 
+          <button
+            className={`nav-link ${isActive('/stories')}`}
+            onClick={() => navigate('/stories')}
+          >
+            <span className="nav-icon">📸</span>
+            <span className="nav-text">Stories</span>
+          </button>
+
           <button className={`nav-link notification ${unreadCount > 0 ? 'has-unread' : ''}`} onClick={() => navigate('/notifications')}
             title="Notifications" aria-label="Notifications">
             <span className="nav-icon bell-icon" aria-hidden="true">

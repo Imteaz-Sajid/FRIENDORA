@@ -1,10 +1,11 @@
+// ...existing code...
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
 const savePostController = require('../controllers/save_post');
 const blockUserController = require('../controllers/block_user');
 const auth = require('../middleware/auth');
-const upload = require('../middleware/upload');
+const { upload } = require('../config/cloudinary');
 const notificationController = require('../controllers/notificationController');
 
 // Get followers list (public) - specific route before generic
@@ -55,3 +56,4 @@ router.get('/blocked/:id/check', auth, blockUserController.checkBlocked);
 router.get('/:username', userController.getUserProfile);
 
 module.exports = router;
+// ...existing code...
