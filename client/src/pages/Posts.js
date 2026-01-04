@@ -1,7 +1,8 @@
+// ...existing code...
 import React, { useState, useEffect } from 'react';
 import API from '../api';
-import api from '../api';
 import PostCard from '../components/PostCard';
+import MentionInput from '../components/MentionInput';
 import '../styles/Posts.css';
 
 function Posts() {
@@ -11,16 +12,18 @@ function Posts() {
   const [imageUrl, setImageUrl] = useState('');
   const [imagePreview, setImagePreview] = useState('');
   const [caption, setCaption] = useState('');
+  const [taggedUsers, setTaggedUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Fetch user's own posts
+  // Fetch user's own posts (placeholder - implement as needed)
   const fetchPosts = async () => {
     try {
       setError('');
-      // Posts will be shown after creation, or user can view them on their profile
+      // implement fetching if required, e.g. const res = await API.get('/posts/me');
+      // setPosts(res.data.posts || []);
     } catch (err) {
       setError('Failed to fetch posts');
     }
@@ -66,7 +69,7 @@ function Posts() {
 
     setUploading(true);
     try {
-      const response = await api.post('/upload/story-image', formData, {
+      const response = await API.post('/upload/story-image', formData, {
         headers: {
           'Content-Type': 'multipart/form-data'
         }
@@ -117,13 +120,16 @@ function Posts() {
     }
 
     try {
-      const response = await API.post('/posts', { caption, imageUrl: finalImageUrl });
+      const response = await API.post('/posts', { caption, imageUrl: finalImageUrl, taggedUsers });
       setSuccess('Post created successfully! 🎉');
-      setPosts([response.data.post, ...posts]);
+      if (response.data.post) {
+        setPosts([response.data.post, ...posts]);
+      }
       setCaption('');
       setImageUrl('');
       setImageFile(null);
       setImagePreview('');
+      setTaggedUsers([]);
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create post');
@@ -136,23 +142,18 @@ function Posts() {
   const handleDeletePost = async (postId) => {
     if (!window.confirm('Are you sure you want to delete this post?')) return;
 
-    // CRITICAL: Optimistic UI Update - Remove immediately from UI
     const previousPosts = [...posts];
     setPosts(posts.filter(post => post._id !== postId));
     
     try {
       const response = await API.delete(`/posts/${postId}`);
-      
-      // Show success message
       if (response.data.success) {
         setSuccess('Post deleted successfully! ✅');
         setTimeout(() => setSuccess(''), 3000);
       }
     } catch (err) {
-      // Revert optimistic update on error
       console.error('Error deleting post:', err);
       setPosts(previousPosts);
-      
       setError(err.response?.data?.message || 'Failed to delete post. Please try again.');
       setTimeout(() => setError(''), 5000);
     }
@@ -175,13 +176,16 @@ function Posts() {
         <form onSubmit={handleCreatePost}>
           <div className="form-group">
             <label>Caption</label>
-            <textarea
+            <MentionInput
               value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              placeholder="What's on your mind?"
-              rows="3"
-              required
+              onChange={setCaption}
+              onTaggedUsersChange={setTaggedUsers}
+              placeholder="What's on your mind? Type @ to tag someone..."
+              rows={3}
             />
+            <p className="caption-hint">
+              💡 Type <strong>@</strong> to tag people, <strong>#</strong> to add hashtags
+            </p>
           </div>
 
           {/* Upload Method Toggle */}
@@ -269,7 +273,8 @@ function Posts() {
         <h3>💡 Tips:</h3>
         <ul>
           <li>Use <a href="https://picsum.photos/400" target="_blank" rel="noreferrer">Picsum Photos</a> for random images</li>
-          <li>Check MongoDB Compass to see posts in database</li>
+          <li>Type <strong>@username</strong> in your caption to tag people</li>
+          <li>Tagged people will see your post in their "Tagged" tab</li>
           <li>Only you can delete your own posts (FR-3 owner check)</li>
         </ul>
       </div>
@@ -278,3 +283,4 @@ function Posts() {
 }
 
 export default Posts;
+// ...existing code...

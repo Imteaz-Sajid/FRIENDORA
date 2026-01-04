@@ -20,14 +20,22 @@ const getUserProfile = async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Find all posts by this user
+    // Find all posts by this user (including both regular posts and reposts)
     const posts = await Post.find({ owner: user._id })
       .sort({ createdAt: -1 })
-      .populate('owner', 'username profilePicture')
-      .populate('likes', 'username');
+      .populate('owner', 'username profilePicture firstName lastName')
+      .populate('likes', 'username')
+      .populate({
+        path: 'originalPost',
+        populate: {
+          path: 'owner',
+          select: 'username profilePicture firstName lastName'
+        }
+      });
 
-    // Calculate counts
-    const postCount = posts.length;
+    // Calculate counts (only count regular posts, not reposts)
+    const regularPosts = posts.filter(p => !p.isRepost);
+    const postCount = regularPosts.length;
     const followerCount = user.followers ? user.followers.length : 0;
     const followingCount = user.following ? user.following.length : 0;
 

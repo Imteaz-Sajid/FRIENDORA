@@ -12,6 +12,7 @@ import Posts from './pages/Posts';
 import ProfilePage from './pages/ProfilePage';
 import HashtagPage from './pages/HashtagPage';
 import NotificationsPage from './pages/Notifications';
+import BlockedUsersPage from './pages/BlockedUsersPage';
 import Stories from './pages/Stories';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
@@ -80,6 +81,14 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/settings/blocked"
+          element={
+            <ProtectedRoute>
+              <BlockedUsersPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/" element={<Navigate to="/feed" />} />
         <Route path="/dashboard" element={<Navigate to="/feed" />} />
       </Routes>
@@ -100,3 +109,4 @@ function App() {
 }
 
 export default App;
+// ...existing code...

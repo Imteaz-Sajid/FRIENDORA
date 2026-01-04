@@ -1,0 +1,18 @@
+/* Blocked Users Page */
+.blocked-users-page {
+  min-height: calc(100vh - 60px);
+  background-color: #fafafa;
+  padding: 30px 20px;
+}
+
+.blocked-users-page .page-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .blocked-users-page {
+    padding: 16px 0;
+  }
+}

@@ -1,4 +1,5 @@
-﻿const express = require('express');
+// ...existing code...
+const express = require('express');
 const mongoose = require('mongoose');
 let MongoMemoryServer;
 try {
@@ -47,7 +48,7 @@ const connectWithFallback = async () => {
     // If configured URI was tried, attempt local fallback
     if (configuredUri && !process.env.FORCE_SKIP_LOCAL_FALLBACK) {
       try {
-        console.warn('Configured MongoDB failed  attempting local MongoDB fallback:', localUri);
+        console.warn('Configured MongoDB failed — attempting local MongoDB fallback:', localUri);
         await mongoose.connect(localUri, { useNewUrlParser: true, useUnifiedTopology: true });
         console.log('MongoDB connected successfully to', localUri);
         return;
@@ -83,19 +84,18 @@ const startServer = async () => {
   app.use('/api/auth', require('./routes/auth'));
   app.use('/api', require('./routes/postRoutes'));
   app.use('/api/users', require('./routes/userRoutes'));
-  // Notes (if present)
+
+  // Optional feature routes (wrapped to avoid crashes if missing)
   try {
     app.use('/api/notes', require('./routes/noteRoutes'));
   } catch (e) {
     // ignore if notes routes not present
   }
-  // Stories
   try {
     app.use('/api/stories', require('./routes/storyRoutes'));
   } catch (e) {
     // ignore if stories routes not present
   }
-  // Upload
   try {
     app.use('/api/upload', require('./routes/uploadRoutes'));
   } catch (e) {
@@ -135,3 +135,4 @@ const startServer = async () => {
 startServer().catch((err) => {
   console.error('Failed to start server:', err && err.message ? err.message : err);
 });
+// ...existing code...
