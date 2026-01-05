@@ -162,6 +162,18 @@ JWT_SECRET=your_jwt_secret_key_change_this
 PORT=5000
 NODE_ENV=development
 ```
+```
+# Environment variables for Friendora server
+
+MONGODB_URI=mongodb+srv://Friendora:friendora@friendora.pxblfuv.mongodb.net/friendora
+JWT_SECRET=a7f3d9e2b1c4f8a6e5d3c1b9f7a4e2d8c6b3f1a9d7e5c2b8f6a4d1e9c7b5f3a
+PORT=5000
+# Cloudinary Configuration
+CLOUDINARY_CLOUD_NAME=dncjfyu19
+CLOUDINARY_API_KEY=381947442352234
+CLOUDINARY_API_SECRET=Y3SFiANrH87fJ_oxVrJMlWhftlw
+
+```
 
 ## License
 
