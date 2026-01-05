@@ -45,11 +45,8 @@ const userSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   }],
-  savedPosts: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Post'
-  }],
-  blockedUsers: [{
+  // Users that this user has blocked from chatting with them
+  chatBlocked: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
   }],

@@ -19,14 +19,8 @@ function EditProfileModal({ user, onClose, onUpdate }) {
     const file = e.target.files?.[0];
     if (file) {
       // Validate file type
-      if (!file.type.startsWith('image/')) {
-        setError('Only image files are allowed');
-        return;
-      }
-
-      // Validate file size (10MB)
-      if (file.size > 10 * 1024 * 1024) {
-        setError('Image size must be less than 10MB');
+      if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.mimetype)) {
+        setError('Only JPEG and PNG images are allowed');
         return;
       }
 

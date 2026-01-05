@@ -1,11 +1,8 @@
-// ...existing code...
-const express = require('express');
+﻿const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
-const savePostController = require('../controllers/save_post');
-const blockUserController = require('../controllers/block_user');
 const auth = require('../middleware/auth');
-const { upload } = require('../config/cloudinary');
+const upload = require('../middleware/upload');
 const notificationController = require('../controllers/notificationController');
 
 // Get followers list (public) - specific route before generic
@@ -31,29 +28,16 @@ router.put('/:id/follow', auth, userController.followUser);
 // Unfollow a user (protected)
 router.put('/:id/unfollow', auth, userController.unfollowUser);
 
-// Save/Unsave post (protected) - toggle bookmark
-router.put('/save/:id', auth, savePostController.savePost);
+// Block a user from chatting: current user blocks target (protected)
+router.put('/:id/block-chat', auth, userController.blockUserChat);
 
-// Get all saved posts (protected)
-router.get('/saved', auth, savePostController.getSavedPosts);
+// Unblock a user from chatting (protected)
+router.put('/:id/unblock-chat', auth, userController.unblockUserChat);
 
-// Check if post is saved (protected)
-router.get('/saved/:id/check', auth, savePostController.checkPostSaved);
-
-// Block a user (protected)
-router.put('/block/:id', auth, blockUserController.blockUser);
-
-// Unblock a user (protected)
-router.put('/unblock/:id', auth, blockUserController.unblockUser);
-
-// Get blocked users list (protected)
-router.get('/blocked', auth, blockUserController.getBlockedUsers);
-
-// Check if user is blocked (protected)
-router.get('/blocked/:id/check', auth, blockUserController.checkBlocked);
+// Get current user's chat blocks (protected)
+router.get('/me/blocks', auth, userController.getMyChatBlocks);
 
 // Get user profile by username (must come last - catches all other :param routes)
 router.get('/:username', userController.getUserProfile);
 
 module.exports = router;
-// ...existing code...
