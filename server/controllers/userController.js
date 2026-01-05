@@ -84,16 +84,12 @@ const updateProfile = async (req, res) => {
     if (firstName !== undefined) user.firstName = firstName;
     if (lastName !== undefined) user.lastName = lastName;
 
-    // Update profile picture if file provided
-    if (req.file) {
-<<<<<<< HEAD
+        // Update profile picture if file provided
+        if (req.file) {
       console.log('File object:', req.file);
       // Use Cloudinary URL if available
       user.profilePicture = req.file.path || req.file.url || '';
-=======
-      user.profilePicture = `/uploads/${req.file.filename}`;
->>>>>>> origin/master
-    }
+        }
 
     // Save user
     await user.save();

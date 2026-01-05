@@ -91,6 +91,13 @@ require('dotenv').config();
       // ignore if notes routes not present
     }
 
+    // Stories (restored)
+    try {
+      app.use('/api/stories', require('./routes/storyRoutes'));
+    } catch (e) {
+      // ignore if stories routes not present
+    }
+
     // Basic route
     app.get('/', (req, res) => {
       res.json({ message: 'Friendora Server is running' });
