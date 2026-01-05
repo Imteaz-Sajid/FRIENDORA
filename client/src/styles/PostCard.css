@@ -31,20 +31,9 @@
 
 .post-actions {
   margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
 
-.post-actions-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.like-button,
-.comment-button,
-.save-button {
+.like-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -57,21 +46,16 @@
   transition: background-color 0.2s;
 }
 
-.like-button:hover,
-.comment-button:hover,
-.save-button:hover {
+.like-button:hover {
   background-color: #f5f5f5;
 }
 
-.like-button:disabled,
-.save-button:disabled {
+.like-button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-.heart-icon,
-.comment-icon,
-.bookmark-icon {
+.heart-icon {
   font-size: 24px;
   transition: transform 0.2s;
   display: inline-block;
@@ -79,10 +63,6 @@
 
 .like-button.liked .heart-icon {
   animation: heartBeat 0.3s ease-in-out;
-}
-
-.save-button.saved .bookmark-icon {
-  animation: bookmarkPop 0.3s ease-in-out;
 }
 
 @keyframes heartBeat {
@@ -94,17 +74,7 @@
   }
 }
 
-@keyframes bookmarkPop {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.2);
-  }
-}
-
-.like-count,
-.comment-count {
+.like-count {
   font-size: 14px;
   font-weight: 600;
   color: #262626;
@@ -141,184 +111,4 @@
 
 .btn-delete-post:active {
   transform: scale(0.98);
-}
-
-/* Repost Styles */
-.repost-header {
-  padding: 10px 15px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #fafafa;
-  border-bottom: 1px solid #efefef;
-  font-size: 13px;
-}
-
-.repost-header .repost-icon {
-  font-size: 16px;
-  color: #00ba7c;
-}
-
-.repost-user {
-  color: #262626;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.repost-user:hover {
-  text-decoration: underline;
-}
-
-.original-poster {
-  margin-bottom: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #efefef;
-}
-
-.original-poster-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  color: #262626;
-}
-
-.original-poster-link:hover .original-poster-name {
-  text-decoration: underline;
-}
-
-.original-poster-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.original-poster-name {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.repost-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 16px;
-  transition: background-color 0.2s;
-}
-
-.repost-button:hover:not(:disabled) {
-  background-color: #f5f5f5;
-}
-
-.repost-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-
-.repost-button.reposted .repost-icon-btn {
-  color: #00ba7c;
-  animation: repostPop 0.3s ease-in-out;
-}
-
-.repost-icon-btn {
-  font-size: 24px;
-  transition: all 0.2s;
-  display: inline-block;
-}
-
-.repost-count {
-  font-size: 14px;
-  font-weight: 600;
-  color: #262626;
-}
-
-.repost-button.reposted .repost-count {
-  color: #00ba7c;
-}
-
-@keyframes repostPop {
-  0%, 100% {
-    transform: scale(1) rotate(0deg);
-  }
-  50% {
-    transform: scale(1.2) rotate(180deg);
-  }
-}
-
-/* Tagged Users Section */
-.tagged-users-section {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 12px;
-  padding: 8px 10px;
-  background-color: #f8f9fa;
-  border-radius: 6px;
-  font-size: 13px;
-}
-
-.tagged-icon {
-  font-size: 14px;
-}
-
-.tagged-label {
-  color: #8e8e8e;
-  font-weight: 500;
-}
-
-.tagged-user-link {
-  color: #0095f6;
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.tagged-user-link:hover {
-  text-decoration: underline;
-}
-
-/* Post Owner Actions */
-.post-owner-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-edit-post {
-  background: none;
-  border: 1px solid #0095f6;
-  color: #0095f6;
-  padding: 4px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.btn-edit-post:hover {
-  background: #0095f6;
-  color: white;
-}
-
-.btn-delete-post {
-  background: none;
-  border: 1px solid #ed4956;
-  color: #ed4956;
-  padding: 4px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.btn-delete-post:hover {
-  background: #ed4956;
-  color: white;
 }

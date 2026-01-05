@@ -1,3 +1,4 @@
+// ...existing code...
 const User = require('../models/User');
 const Post = require('../models/post');
 
@@ -20,22 +21,14 @@ const getUserProfile = async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Find all posts by this user (including both regular posts and reposts)
+    // Find all posts by this user
     const posts = await Post.find({ owner: user._id })
       .sort({ createdAt: -1 })
-      .populate('owner', 'username profilePicture firstName lastName')
-      .populate('likes', 'username')
-      .populate({
-        path: 'originalPost',
-        populate: {
-          path: 'owner',
-          select: 'username profilePicture firstName lastName'
-        }
-      });
+      .populate('owner', 'username profilePicture')
+      .populate('likes', 'username');
 
-    // Calculate counts (only count regular posts, not reposts)
-    const regularPosts = posts.filter(p => !p.isRepost);
-    const postCount = regularPosts.length;
+    // Calculate counts
+    const postCount = posts.length;
     const followerCount = user.followers ? user.followers.length : 0;
     const followingCount = user.following ? user.following.length : 0;
 
@@ -50,7 +43,8 @@ const getUserProfile = async (req, res) => {
         bio: user.bio || '',
         profilePicture: user.profilePicture || '',
         followers: user.followers || [],
-        following: user.following || []
+        following: user.following || [],
+        chatBlocked: (user.chatBlocked || []).map(id => id.toString())
       },
       posts,
       counts: {
@@ -93,8 +87,7 @@ const updateProfile = async (req, res) => {
 
     // Update profile picture if file provided
     if (req.file) {
-      // Cloudinary URL is in req.file.path
-      user.profilePicture = req.file.path;
+      user.profilePicture = `/uploads/${req.file.filename}`;
     }
 
     // Save user
@@ -279,6 +272,68 @@ const getUserFollowing = async (req, res) => {
   }
 };
 
+// Block a user from chatting: currentUser adds targetId to their chatBlocked list
+const blockUserChat = async (req, res) => {
+  try {
+    const currentUserId = req.user && (req.user.userId || req.user.id);
+    const targetUserId = req.params.id;
+    if (!currentUserId) return res.status(401).json({ error: 'Unauthorized' });
+    if (currentUserId.toString() === targetUserId.toString()) return res.status(400).json({ error: 'Cannot block yourself' });
+
+    const currentUser = await User.findById(currentUserId);
+    if (!currentUser) return res.status(404).json({ error: 'User not found' });
+
+    // Add if not already present
+    if (!currentUser.chatBlocked) currentUser.chatBlocked = [];
+    if (!currentUser.chatBlocked.some(id => id.toString() === targetUserId.toString())) {
+      currentUser.chatBlocked.push(targetUserId);
+      await currentUser.save();
+    }
+
+    return res.json({ success: true, message: 'User blocked from chat' });
+  } catch (error) {
+    console.error('Block user chat error:', error.message);
+    return res.status(500).json({ error: 'Server error: ' + error.message });
+  }
+};
+
+// Unblock a user from chatting
+const unblockUserChat = async (req, res) => {
+  try {
+    const currentUserId = req.user && (req.user.userId || req.user.id);
+    const targetUserId = req.params.id;
+    if (!currentUserId) return res.status(401).json({ error: 'Unauthorized' });
+    if (currentUserId.toString() === targetUserId.toString()) return res.status(400).json({ error: 'Cannot unblock yourself' });
+
+    const currentUser = await User.findById(currentUserId);
+    if (!currentUser) return res.status(404).json({ error: 'User not found' });
+
+    currentUser.chatBlocked = (currentUser.chatBlocked || []).filter(
+      id => id.toString() !== targetUserId.toString()
+    );
+    await currentUser.save();
+
+    return res.json({ success: true, message: 'User unblocked from chat' });
+  } catch (error) {
+    console.error('Unblock user chat error:', error.message);
+    return res.status(500).json({ error: 'Server error: ' + error.message });
+  }
+};
+
+// Return current user's chatBlocked list
+const getMyChatBlocks = async (req, res) => {
+  try {
+    const currentUserId = req.user && (req.user.userId || req.user.id);
+    if (!currentUserId) return res.status(401).json({ error: 'Unauthorized' });
+    const currentUser = await User.findById(currentUserId).select('chatBlocked');
+    if (!currentUser) return res.status(404).json({ error: 'User not found' });
+    return res.json({ chatBlocked: currentUser.chatBlocked || [] });
+  } catch (error) {
+    console.error('Get my chat blocks error:', error.message);
+    return res.status(500).json({ error: 'Server error: ' + error.message });
+  }
+};
+
 // Search users by username, firstName or lastName (case-insensitive). Query param: ?query=...
 const searchUsers = async (req, res) => {
   try {
@@ -313,5 +368,8 @@ module.exports = {
   unfollowUser,
   getUserFollowers,
   getUserFollowing,
-  searchUsers
+  searchUsers,
+  blockUserChat,
+  unblockUserChat,
+  getMyChatBlocks
 };
