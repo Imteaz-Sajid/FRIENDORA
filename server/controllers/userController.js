@@ -1,3 +1,4 @@
+// ...existing code...
 const User = require('../models/User');
 const Post = require('../models/post');
 
@@ -85,9 +86,13 @@ const updateProfile = async (req, res) => {
 
     // Update profile picture if file provided
     if (req.file) {
+<<<<<<< HEAD
       console.log('File object:', req.file);
       // Use Cloudinary URL if available
       user.profilePicture = req.file.path || req.file.url || '';
+=======
+      user.profilePicture = `/uploads/${req.file.filename}`;
+>>>>>>> origin/master
     }
 
     // Save user

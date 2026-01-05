@@ -76,6 +76,16 @@
   border-color: #007bff;
 }
 
+.caption-hint {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #8e8e8e;
+}
+
+.caption-hint strong {
+  color: #0095f6;
+}
+
 .image-preview {
   margin-top: 15px;
   text-align: center;
@@ -223,58 +233,4 @@
 
 .tips a:hover {
   text-decoration: underline;
-}
-
-/* Upload Method Toggle */
-.upload-method-toggle {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.toggle-btn {
-  flex: 1;
-  padding: 12px;
-  border: 2px solid #ddd;
-  background: white;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  color: #666;
-}
-
-.toggle-btn:hover {
-  border-color: #667eea;
-  transform: translateY(-2px);
-}
-
-.toggle-btn.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-color: #667eea;
-  color: white;
-}
-
-/* File Input */
-.file-input {
-  padding: 10px;
-  border: 2px dashed #ddd;
-  border-radius: 8px;
-  background: #f9f9f9;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-size: 14px;
-}
-
-.file-input:hover {
-  border-color: #667eea;
-  background: #f0f4ff;
-}
-
-.form-hint {
-  display: block;
-  margin-top: 8px;
-  font-size: 12px;
-  color: #999;
 }
