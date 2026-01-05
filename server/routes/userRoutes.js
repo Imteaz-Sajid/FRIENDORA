@@ -1,6 +1,8 @@
-﻿const express = require('express');
+const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
+const savePostController = require('../controllers/save_post');
+const blockUserController = require('../controllers/block_user');
 const auth = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const notificationController = require('../controllers/notificationController');
@@ -28,14 +30,26 @@ router.put('/:id/follow', auth, userController.followUser);
 // Unfollow a user (protected)
 router.put('/:id/unfollow', auth, userController.unfollowUser);
 
-// Block a user from chatting: current user blocks target (protected)
-router.put('/:id/block-chat', auth, userController.blockUserChat);
+// Save/Unsave post (protected) - toggle bookmark
+router.put('/save/:id', auth, savePostController.savePost);
 
-// Unblock a user from chatting (protected)
-router.put('/:id/unblock-chat', auth, userController.unblockUserChat);
+// Get all saved posts (protected)
+router.get('/saved', auth, savePostController.getSavedPosts);
 
-// Get current user's chat blocks (protected)
-router.get('/me/blocks', auth, userController.getMyChatBlocks);
+// Check if post is saved (protected)
+router.get('/saved/:id/check', auth, savePostController.checkPostSaved);
+
+// Block a user (protected)
+router.put('/block/:id', auth, blockUserController.blockUser);
+
+// Unblock a user (protected)
+router.put('/unblock/:id', auth, blockUserController.unblockUser);
+
+// Get blocked users list (protected)
+router.get('/blocked', auth, blockUserController.getBlockedUsers);
+
+// Check if user is blocked (protected)
+router.get('/blocked/:id/check', auth, blockUserController.checkBlocked);
 
 // Get user profile by username (must come last - catches all other :param routes)
 router.get('/:username', userController.getUserProfile);

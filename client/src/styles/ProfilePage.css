@@ -98,30 +98,6 @@
   background: #1877f2;
 }
 
-/* Message button for private chat (larger, prominent) */
-.btn-message {
-  padding: 10px 28px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 16px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  border: none;
-  background: #00a3ff;
-  color: #ffffff;
-}
-
-.btn-message:hover {
-  background: #008fe0;
-}
-
-@media (max-width: 768px) {
-  .btn-message {
-    padding: 8px 18px;
-    font-size: 14px;
-  }
-}
-
 /* Profile Stats */
 .profile-stats {
   display: flex;
@@ -323,7 +299,7 @@
   background: white;
   padding: 8px 12px;
   border-radius: 20px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
   font-size: 13px;
   color: #262626;
   display: inline-block;
@@ -336,7 +312,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  background: linear-gradient(135deg,#2563eb,#4f46e5);
   color: white;
   border: none;
   cursor: pointer;
@@ -353,9 +329,9 @@
   bottom: 56px; /* sits above the add button */
   right: -12px;
   width: 260px;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255,255,255,0.95);
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.2);
+  box-shadow: 0 10px 30px rgba(2,6,23,0.2);
   padding: 10px;
   z-index: 10001;
   pointer-events: auto;
@@ -364,7 +340,7 @@
   width: 100%;
   height: 80px;
   resize: none;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0,0,0,0.08);
   padding: 8px;
   border-radius: 8px;
   font-size: 0.95rem;
@@ -381,18 +357,9 @@
   border: none;
   cursor: pointer;
 }
-.note-editor-actions .save-btn {
-  background: #10b981;
-  color: #fff;
-}
-.note-editor-actions .cancel-btn {
-  background: transparent;
-  color: #374151;
-}
-.note-editor-actions .delete-btn {
-  background: #ef4444;
-  color: #fff;
-}
+.note-editor-actions .save-btn { background: #10b981; color: #fff; }
+.note-editor-actions .cancel-btn { background: transparent; color: #374151; }
+.note-editor-actions .delete-btn { background: #ef4444; color: #fff; }
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -724,7 +691,7 @@
   background: white;
   padding: 8px 12px;
   border-radius: 20px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
   font-size: 13px;
   color: #262626;
   display: inline-block;
@@ -737,7 +704,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  background: linear-gradient(135deg,#2563eb,#4f46e5);
   color: white;
   border: none;
   cursor: pointer;
@@ -754,9 +721,9 @@
   bottom: 56px; /* sits above the add button */
   right: -12px;
   width: 260px;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255,255,255,0.95);
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.2);
+  box-shadow: 0 10px 30px rgba(2,6,23,0.2);
   padding: 10px;
   z-index: 10001;
   pointer-events: auto;
@@ -765,7 +732,7 @@
   width: 100%;
   height: 80px;
   resize: none;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0,0,0,0.08);
   padding: 8px;
   border-radius: 8px;
   font-size: 0.95rem;
@@ -782,18 +749,9 @@
   border: none;
   cursor: pointer;
 }
-.note-editor-actions .save-btn {
-  background: #10b981;
-  color: #fff;
-}
-.note-editor-actions .cancel-btn {
-  background: transparent;
-  color: #374151;
-}
-.note-editor-actions .delete-btn {
-  background: #ef4444;
-  color: #fff;
-}
+.note-editor-actions .save-btn { background: #10b981; color: #fff; }
+.note-editor-actions .cancel-btn { background: transparent; color: #374151; }
+.note-editor-actions .delete-btn { background: #ef4444; color: #fff; }
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -823,3 +781,119 @@
   }
 }
 /* ...existing code... */
+/* Additional tab styling for saved posts feature */
+.profile-posts-section .section-header {
+  gap: 60px;
+}
+
+.profile-posts-section .section-tab {
+  transition: all 0.2s;
+}
+
+.profile-posts-section .section-tab:hover {
+  color: #262626;
+}
+
+/* Block User Options Menu Styles */
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.options-menu-container {
+  position: relative;
+}
+
+.options-menu-btn {
+  background: none;
+  border: 1px solid #dbdbdb;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: #262626;
+  transition: all 0.2s;
+}
+
+.options-menu-btn:hover {
+  background-color: #f5f5f5;
+}
+
+.options-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  min-width: 180px;
+  z-index: 100;
+  overflow: hidden;
+  animation: dropdownFade 0.2s ease-out;
+}
+
+@keyframes dropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 0.2s;
+}
+
+.option-item:hover {
+  background-color: #f5f5f5;
+}
+
+.option-item.block {
+  color: #ed4956;
+}
+
+.option-item.block:hover {
+  background-color: #fef2f2;
+}
+
+.option-item.unblock {
+  color: #0095f6;
+}
+
+.option-item.unblock:hover {
+  background-color: #f0f9ff;
+}
+
+.option-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Close dropdown when clicking outside */
+.options-dropdown::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+}
