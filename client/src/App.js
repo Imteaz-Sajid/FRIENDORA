@@ -1,20 +1,21 @@
 // ...existing code...
-import React from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider, AuthContext } from "./AuthContext";
-import { SocketProvider } from "./contexts/SocketContext";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import Feed from "./pages/Feed";
-import Posts from "./pages/Posts";
-import ProfilePage from "./pages/ProfilePage";
-import HashtagPage from "./pages/HashtagPage";
-import NotificationsPage from "./pages/Notifications";
-import ProtectedRoute from "./components/ProtectedRoute";
-import Navbar from "./components/Navbar";
-import "./App.css";
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, AuthContext } from './AuthContext';
+import { SocketProvider } from './contexts/SocketContext';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import Feed from './pages/Feed';
+import Posts from './pages/Posts';
+import ProfilePage from './pages/ProfilePage';
+import HashtagPage from './pages/HashtagPage';
+import NotificationsPage from './pages/Notifications';
+import BlockedUsersPage from './pages/BlockedUsersPage';
+import ProtectedRoute from './components/ProtectedRoute';
+import Navbar from './components/Navbar';
+import './App.css';
 
 function AppContent() {
   const { loading, user } = React.useContext(AuthContext);
@@ -63,7 +64,6 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/profile/:username"
           element={
@@ -72,7 +72,14 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
-        {/* Groups feature removed */}
+        <Route
+          path="/settings/blocked"
+          element={
+            <ProtectedRoute>
+              <BlockedUsersPage />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/" element={<Navigate to="/feed" />} />
         <Route path="/dashboard" element={<Navigate to="/feed" />} />
       </Routes>

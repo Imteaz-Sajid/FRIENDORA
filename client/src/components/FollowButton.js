@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import API from '../api';
 import '../styles/FollowButton.css';
 
-export default function FollowButton({ targetUserId, initialIsFollowing, onFollowChange }) {
+export default function FollowButton({ targetUserId, initialIsFollowing, onFollowChange, disabled }) {
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const handleFollowClick = async () => {
+    if (disabled) return;
     setLoading(true);
     setError('');
 
@@ -36,10 +37,10 @@ export default function FollowButton({ targetUserId, initialIsFollowing, onFollo
 
   return (
     <button
-      className={`follow-button ${isFollowing ? 'following' : 'follow'}`}
+      className={`follow-button ${isFollowing ? 'following' : 'follow'} ${disabled ? 'disabled' : ''}`}
       onClick={handleFollowClick}
-      disabled={loading}
-      title={error}
+      disabled={loading || disabled}
+      title={disabled ? 'You have blocked this user' : error}
     >
       {loading ? 'Loading...' : isFollowing ? 'Following' : 'Follow'}
     </button>
