@@ -1,12 +1,12 @@
-import axios from 'axios';
+import axios from "axios";
 
 const API = axios.create({
-  baseURL: 'http://localhost:5001/api'
+  baseURL: process.env.REACT_APP_API_URL || "/api",
 });
 
 // Add token to requests
 API.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -14,45 +14,30 @@ API.interceptors.request.use((config) => {
 });
 
 export const authAPI = {
-  register: (data) => API.post('/auth/register', data),
-  login: (data) => API.post('/auth/login', data),
-  getMe: () => API.get('/auth/me')
+  register: (data) => API.post("/auth/register", data),
+  login: (data) => API.post("/auth/login", data),
+  getMe: () => API.get("/auth/me"),
 };
 
 export const notificationAPI = {
-  getNotifications: () => API.get('/users/notifications'),
-  getUnreadCount: () => API.get('/users/notifications/count'),
-  markAsRead: (id) => API.put(`/users/notifications/${id}/read`)
+  getNotifications: () => API.get("/users/notifications"),
+  getUnreadCount: () => API.get("/users/notifications/count"),
+  markAsRead: (id) => API.put(`/users/notifications/${id}/read`),
 };
 
-export const commentAPI = {
-  getComments: (postId) => API.get(`/posts/${postId}/comments`),
-  addComment: (postId, text) => API.post(`/posts/${postId}/comments`, { text }),
-  updateComment: (postId, commentId, text) => API.put(`/posts/${postId}/comments/${commentId}`, { text }),
-  deleteComment: (postId, commentId) => API.delete(`/posts/${postId}/comments/${commentId}`)
+export const messagesAPI = {
+  // q: search keyword, optional user1 and user2 to restrict to a conversation
+  search: (q, user1, user2) => {
+    const params = new URLSearchParams();
+    if (q) params.append("q", q);
+    if (user1) params.append("user1", user1);
+    if (user2) params.append("user2", user2);
+    return API.get(`/messages/search?${params.toString()}`);
+  },
 };
-
-export const savePostAPI = {
-  toggleSave: (postId) => API.put(`/users/save/${postId}`),
-  getSavedPosts: () => API.get('/users/saved'),
-  checkSaved: (postId) => API.get(`/users/saved/${postId}/check`)
+export const userAPI = {
+  blockChat: (id) => API.put(`/users/${id}/block-chat`),
+  unblockChat: (id) => API.put(`/users/${id}/unblock-chat`),
+  getMyChatBlocks: () => API.get("/users/me/blocks"),
 };
-
-export const repostAPI = {
-  repost: (postId) => API.post(`/posts/${postId}/repost`),
-  unrepost: (postId) => API.delete(`/posts/${postId}/repost`),
-  checkReposted: (postId) => API.get(`/posts/${postId}/repost/check`)
-};
-
-export const blockUserAPI = {
-  block: (userId) => API.put(`/users/block/${userId}`),
-  unblock: (userId) => API.put(`/users/unblock/${userId}`),
-  getBlockedUsers: () => API.get('/users/blocked'),
-  checkBlocked: (userId) => API.get(`/users/blocked/${userId}/check`)
-};
-
-export const taggedPostsAPI = {
-  getTaggedPosts: (userId) => API.get(`/posts/user/${userId}/tagged`)
-};
-
 export default API;

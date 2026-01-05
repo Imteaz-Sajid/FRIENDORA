@@ -115,22 +115,14 @@ Current Build v1.0 — Implemented by SuraiyaShanaz on [12/27/2025]
    - Real-time like count updates
    - Optimistic UI with error recovery
 
-7. **FR-7: Stories (Instagram-like)**
-   - Create stories with images and captions
-   - 24-hour auto-expiration
-   - View stories from followed users
-   - Track story viewers
-   - Visual indicators for viewed/unviewed stories
-   - Story navigation with progress bars
-
 ### Feed & Navigation System
 - **Homepage Feed**: Display posts from followed users
-- **Navigation Bar**: Quick access to Home, Stories, Profile, and Create Post
+- **Navigation Bar**: Quick access to Home, Profile, and Create Post
 - **User Experience**: Empty state guidance, click-to-navigate, responsive design
 
 ---
 
-**Latest Build: January 3, 2026 at 16:45 UTC — Story Feature Added by Suraiya**
+**Latest Build: December 27, 2025 at 14:30 UTC — Implemented by Suraiya**
 
 ---
 
@@ -169,6 +161,18 @@ MONGODB_URI=mongodb+srv://Friendora:3YoWyGBDk1iPTcSn@cluster0.pnfabzb.mongodb.ne
 JWT_SECRET=your_jwt_secret_key_change_this
 PORT=5000
 NODE_ENV=development
+```
+```
+# Environment variables for Friendora server
+
+MONGODB_URI=mongodb+srv://Friendora:friendora@friendora.pxblfuv.mongodb.net/friendora
+JWT_SECRET=a7f3d9e2b1c4f8a6e5d3c1b9f7a4e2d8c6b3f1a9d7e5c2b8f6a4d1e9c7b5f3a
+PORT=5000
+# Cloudinary Configuration
+CLOUDINARY_CLOUD_NAME=dncjfyu19
+CLOUDINARY_API_KEY=381947442352234
+CLOUDINARY_API_SECRET=Y3SFiANrH87fJ_oxVrJMlWhftlw
+
 ```
 
 ## License
