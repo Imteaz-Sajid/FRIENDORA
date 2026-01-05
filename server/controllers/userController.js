@@ -85,8 +85,9 @@ const updateProfile = async (req, res) => {
 
     // Update profile picture if file provided
     if (req.file) {
-      // Cloudinary URL is in req.file.path
-      user.profilePicture = req.file.path;
+      console.log('File object:', req.file);
+      // Use Cloudinary URL if available
+      user.profilePicture = req.file.path || req.file.url || '';
     }
 
     // Save user

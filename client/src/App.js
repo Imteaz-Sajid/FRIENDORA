@@ -21,7 +21,14 @@ function AppContent() {
   const { loading, user } = React.useContext(AuthContext);
 
   if (loading) {
-    return <div className="loading">Loading...</div>;
+    return (
+      <div className="loading">
+        <div>Loading...</div>
+        <div style={{ fontSize: '14px', marginTop: '10px', opacity: 0.8 }}>
+          If this takes too long, check your connection
+        </div>
+      </div>
+    );
   }
 
   return (
