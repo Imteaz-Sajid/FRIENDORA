@@ -1,3 +1,13 @@
+  // Delete handler for own post
+  const handleDelete = async () => {
+    if (!window.confirm('Are you sure you want to delete this post?')) return;
+    try {
+      await API.delete(`/posts/${post._id}`);
+      if (onDelete) onDelete(post._id); // Remove from list in parent
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to delete post');
+    }
+  };
 // ...existing code...
 import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
@@ -7,20 +17,30 @@ import CommentSection from './CommentSection';
 import EditPostModal from './EditPostModal';
 import '../styles/PostCard.css';
 
+
 export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) {
   const { user: currentUser } = useContext(AuthContext);
   const [post, setPost] = useState(initialPost);
   const [showEditModal, setShowEditModal] = useState(false);
-  
+
+  // Compute if this post belongs to the current user
+  const isOwnPost = React.useMemo(() => {
+    if (!currentUser) return false;
+    // Try to support both _id and id for user
+    const ownerId = post.owner?._id || post.owner?.id || post.owner;
+    const userId = currentUser._id || currentUser.id;
+    return ownerId && userId && ownerId.toString() === userId.toString();
+  }, [post, currentUser]);
+
   // Initialize like state based on whether current user is in likes array
   const [isLiked, setIsLiked] = useState(() => {
     if (!currentUser || !post.likes) return false;
     return post.likes.some(like => {
       const likeId = typeof like === 'object' ? like._id : like;
-      return likeId === currentUser.id;
+      return likeId === (currentUser._id || currentUser.id);
     });
   });
-  
+
   const [likeCount, setLikeCount] = useState(post.likes?.length || 0);
   const [isLiking, setIsLiking] = useState(false);
   const [commentCount, setCommentCount] = useState(post.comments?.length || 0);
@@ -165,8 +185,7 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
     }
   };
 
-  const isOwnPost = currentUser && post.owner && 
-    (currentUser.id === post.owner._id || currentUser.id === post.owner);
+  // (Removed duplicate isOwnPost declaration; using useMemo version at top)
 
   // Handle post update from edit modal
   const handlePostUpdate = (updatedPost) => {
@@ -264,6 +283,34 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
               <span className="repost-icon-btn">🔁</span>
               <span className="repost-count">{repostCount}</span>
             </button>
+
+
+            {/* Trash icon for own posts */}
+            {isOwnPost && (
+              <button
+                onClick={handleDelete}
+                className="btn-delete-post"
+                aria-label="Delete post"
+                title="Delete post"
+                style={{marginLeft: '8px', color: 'red', background: 'none', border: 'none', cursor: 'pointer'}}>
+                🗑️
+              </button>
+            )}
+
+            {/* Trash icon for own posts */}
+            {isOwnPost && onDelete && (
+              <button
+                onClick={() => onDelete(post._id)}
+                className="btn-delete-post"
+                aria-label="Delete post"
+                title="Delete post"
+                style={{marginLeft: '8px'}}
+              >
+                <span role="img" aria-label="trash" style={{fontSize: '1.3em'}}>
+                  🗑️
+                </span>
+              </button>
+            )}
           </div>
 
           <button 
@@ -299,8 +346,11 @@ export default function PostCard({ post: initialPost, onDelete, onLikeUpdate }) 
                   onClick={() => onDelete(post._id)}
                   className="btn-delete-post"
                   aria-label="Delete post"
+                  title="Delete post"
                 >
-                  🗑️ Delete
+                  <span role="img" aria-label="trash" style={{fontSize: '1.3em'}}>
+                    🗑️
+                  </span>
                 </button>
               )}
             </div>

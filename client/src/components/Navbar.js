@@ -140,6 +140,15 @@ function Navbar() {
             <span className="nav-text">Profile</span>
           </button>
 
+
+          <button
+            className={`nav-link ${isActive('/stories')}`}
+            onClick={() => navigate('/stories')}
+          >
+            <span className="nav-icon">📖</span>
+            <span className="nav-text">Stories</span>
+          </button>
+
           <button
             className={`nav-link ${isActive('/posts')}`}
             onClick={() => navigate('/posts')}

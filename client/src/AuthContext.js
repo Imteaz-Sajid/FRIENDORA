@@ -10,15 +10,27 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     if (token) {
+      // Add timeout to prevent infinite loading
+      const timeoutId = setTimeout(() => {
+        console.warn('Auth check timed out, clearing token');
+        localStorage.removeItem('token');
+        setToken(null);
+        setLoading(false);
+      }, 10000); // 10 second timeout
+
       authAPI.getMe()
         .then((response) => {
+          clearTimeout(timeoutId);
           setUser(response.data.user);
+          setLoading(false);
         })
-        .catch(() => {
+        .catch((error) => {
+          clearTimeout(timeoutId);
+          console.error('Auth check failed:', error);
           localStorage.removeItem('token');
           setToken(null);
-        })
-        .finally(() => setLoading(false));
+          setLoading(false);
+        });
     } else {
       setLoading(false);
     }

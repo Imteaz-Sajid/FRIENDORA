@@ -1,4 +1,6 @@
-// ...existing code...
+
+// (Removed express router and route definitions from controller. This file should only export controller functions.)
+
 const Post = require('../models/post');
 const User = require('../models/User');
 const Notification = require('../models/notification');
@@ -150,7 +152,10 @@ exports.deletePost = async (req, res) => {
             return res.status(401).json({ message: 'Unauthorized' });
         }
 
-        if (post.owner.toString() !== userId.toString()) {
+
+        // Robust owner check: handle both ObjectId and populated object
+        const postOwnerId = post.owner._id ? post.owner._id.toString() : post.owner.toString();
+        if (postOwnerId !== userId.toString()) {
             return res.status(403).json({ message: 'Forbidden' });
         }
 
@@ -409,5 +414,5 @@ exports.getUserTaggedPosts = async (req, res) => {
     }
 };
 
-// Comment functionality moved to commentController.js
-// Repost functionality moved to repost.js
+
+// (Removed invalid React code from backend controller)

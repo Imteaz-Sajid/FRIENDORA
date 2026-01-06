@@ -1,6 +1,6 @@
-// ...existing code...
 const express = require('express');
 const router = express.Router();
+// (No socket.io-client import needed in backend)
 
 const { 
   createPost, 
@@ -24,6 +24,8 @@ const {
   getReposts
 } = require('../controllers/repost');
 const verifyToken = require('../middleware/auth');
+
+// (No socket.io-client usage in backend)
 
 // Get feed (posts from followed users)
 router.get('/feed', verifyToken, getFeed);
@@ -62,4 +64,12 @@ router.get('/posts/:id/repost/check', verifyToken, checkReposted);
 router.delete('/posts/:id/repost', verifyToken, deleteRepost);
 
 module.exports = router;
-// ...existing code...
+
+const postOwnerId = post.owner._id ? post.owner._id.toString() : post.owner.toString();
+if (postOwnerId !== userId.toString()) {
+  return res.status(403).json({ message: 'Forbidden' });
+}
+
+const isOwnPost = currentUser && post.owner && (
+  (post.owner._id || post.owner) === (currentUser._id || currentUser.id)
+);
